@@ -175,6 +175,7 @@ struct VolumePopoverView: View {
             activate(.mute)
         } label: {
             Image(systemName: store.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
+                .accessibilityLabel(store.isMuted ? "Unmute" : "Mute")
                 .font(.title3)
                 .padding(4)
                 .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))

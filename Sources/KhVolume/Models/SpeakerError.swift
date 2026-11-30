@@ -13,7 +13,7 @@ enum SpeakerError: LocalizedError, Equatable {
         case .noInterface: "No network interface selected"
         case .noSpeakersFound(let interface): "No speakers found on \(interface)"
         case .unreachable(let speaker): "\(speaker) is not responding"
-        case .rejected(let speaker, let reply): "\(speaker): \(reply)"
+        case let .rejected(speaker, reply): "\(speaker): \(reply)"
         case .unexpectedReply(let speaker): "\(speaker): unexpected reply"
         }
     }

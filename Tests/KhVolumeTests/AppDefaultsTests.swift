@@ -1,10 +1,9 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("AppDefaults — config persistence")
 struct AppDefaultsTests {
-
     @Test("config round-trips through UserDefaults")
     func roundTrip() {
         let defaults = UserDefaults.makeForTesting()

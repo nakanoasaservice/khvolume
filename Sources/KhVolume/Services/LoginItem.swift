@@ -36,7 +36,7 @@ final class LoginItem {
 
     private static func message(for error: Error) -> String {
         let ns = error as NSError
-        if ns.domain == NSCocoaErrorDomain, ns.code == 4097 {
+        if ns.domain == NSCocoaErrorDomain, ns.code == 4_097 {
             return "Could not register the login item. Install a Developer ID–signed app in /Applications."
         }
         if ns.localizedDescription.localizedCaseInsensitiveContains("not permitted") {

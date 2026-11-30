@@ -13,27 +13,27 @@ final class MockSpeakerGroup: SpeakerGroup {
     private(set) var setMutedArgs: [Bool] = []
     private(set) var disconnectCallCount = 0
 
-    func connect(interface: String?, rescan: Bool) async throws(SpeakerError) -> [SpeakerOutput] {
+    func connect(interface: String?, rescan: Bool) throws(SpeakerError) -> [SpeakerOutput] {
         connectCalls.append((interface, rescan))
         if let connectError { throw connectError }
         return outputs
     }
 
-    func setLevel(_ level: Double) async throws(SpeakerError) -> [SpeakerOutput] {
+    func setLevel(_ level: Double) throws(SpeakerError) -> [SpeakerOutput] {
         setLevelArgs.append(level)
         if let setLevelError { throw setLevelError }
         for index in outputs.indices { outputs[index].level = level }
         return outputs
     }
 
-    func setMuted(_ muted: Bool) async throws(SpeakerError) -> [SpeakerOutput] {
+    func setMuted(_ muted: Bool) throws(SpeakerError) -> [SpeakerOutput] {
         setMutedArgs.append(muted)
         if let setMutedError { throw setMutedError }
         for index in outputs.indices { outputs[index].isMuted = muted }
         return outputs
     }
 
-    func disconnect() async {
+    func disconnect() {
         disconnectCallCount += 1
     }
 }

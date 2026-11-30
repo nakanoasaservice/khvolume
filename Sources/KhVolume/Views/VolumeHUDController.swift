@@ -8,7 +8,7 @@ final class VolumeHUDController {
     private var hideTask: Task<Void, Never>?
     private var isVisible = false
 
-    private let hideDelay: Duration = .milliseconds(1500)
+    private let hideDelay: Duration = .milliseconds(1_500)
     private let slideOffset: CGFloat = 10
     private let menuBarGap: CGFloat = 8
     private let screenEdgeMargin: CGFloat = 8

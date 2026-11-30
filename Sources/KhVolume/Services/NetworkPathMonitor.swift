@@ -7,6 +7,7 @@ protocol NetworkPathMonitor: AnyObject {
     /// Called on MainActor whenever the network path changes.
     /// `true` means the path is satisfied (network available); `false` means lost.
     var onPathChange: (@MainActor (Bool) -> Void)? { get set }
+
     func start()
 }
 

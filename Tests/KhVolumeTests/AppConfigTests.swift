@@ -1,10 +1,9 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("AppConfig — maxLevel")
 struct AppConfigTests {
-
     @Test("maxLevel is capped at 120", arguments: [
         (120.0, 120.0),
         (150.0, 120.0),

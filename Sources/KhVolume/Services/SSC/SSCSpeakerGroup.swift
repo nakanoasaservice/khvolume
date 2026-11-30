@@ -124,7 +124,7 @@ actor SSCSpeakerGroup: SpeakerGroup {
             }
             var collected = [Result<SpeakerLink.Reply, SpeakerError>?](repeating: nil, count: links.count)
             for await (index, result) in group { collected[index] = result }
-            return collected.compactMap { $0 }
+            return collected.compactMap(\.self)
         }
     }
 }

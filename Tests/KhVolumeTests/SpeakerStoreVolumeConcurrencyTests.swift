@@ -1,5 +1,5 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 /// What happens to requests made while the speakers are still answering an earlier one.
 @Suite("SpeakerStore — Requests in flight", .serialized)
