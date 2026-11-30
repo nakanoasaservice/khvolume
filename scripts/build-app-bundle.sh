@@ -26,6 +26,7 @@ xcodebuild \
   -configuration Release \
   -destination "generic/platform=macOS" \
   -derivedDataPath "$DERIVED_DATA" \
+  -skipPackagePluginValidation \
   build
 
 if [[ ! -d "$BUILT_APP" ]]; then

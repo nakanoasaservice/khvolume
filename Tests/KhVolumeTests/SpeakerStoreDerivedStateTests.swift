@@ -1,10 +1,9 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerStore — Derived state")
 @MainActor
 struct SpeakerStoreDerivedStateTests {
-
     private func store(levelLimit: Double = 120, outputs: [SpeakerOutput] = [.stub()]) -> SpeakerStore {
         var config = AppConfig()
         config.levelLimit = levelLimit

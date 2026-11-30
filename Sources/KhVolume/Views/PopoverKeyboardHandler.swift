@@ -7,7 +7,7 @@ struct PopoverKeyboardHandler: NSViewRepresentable {
     let onMoveDown: () -> Void
     let onActivate: () -> Void
 
-    func makeNSView(context: Context) -> PopoverKeyView {
+    func makeNSView(context _: Context) -> PopoverKeyView {
         let view = PopoverKeyView()
         view.onMoveUp = onMoveUp
         view.onMoveDown = onMoveDown
@@ -15,7 +15,7 @@ struct PopoverKeyboardHandler: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: PopoverKeyView, context: Context) {
+    func updateNSView(_ nsView: PopoverKeyView, context _: Context) {
         nsView.onMoveUp = onMoveUp
         nsView.onMoveDown = onMoveDown
         nsView.onActivate = onActivate

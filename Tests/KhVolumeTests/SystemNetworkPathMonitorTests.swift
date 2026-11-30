@@ -1,10 +1,9 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SystemNetworkPathMonitor")
 @MainActor
 struct SystemNetworkPathMonitorTests {
-
     /// NWPathMonitor reports the current path once when it starts. Treating that as a change made
     /// the store close the connections it had just opened at launch.
     @Test("starting does not report the current path as a change")

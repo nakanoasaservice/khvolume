@@ -1,7 +1,7 @@
 import Foundation
+@testable import KhVolume
 import os
 import Testing
-@testable import KhVolume
 
 /// `SSCSpeakerGroup` against a loopback SSC device, with the speaker list in a test UserDefaults suite.
 @Suite("SSCSpeakerGroup — connections and requests")
@@ -232,7 +232,7 @@ struct SSCSpeakerGroupTests {
                 if first == nil { first = connection }
                 return first == connection
             }
-            if isNonSpeaker && line.contains("audio") { return FakeSSCServer.notFoundReply }
+            if isNonSpeaker, line.contains("audio") { return FakeSSCServer.notFoundReply }
             return FakeSSCServer.defaultReply(line)
         }
         let found = [Speaker(id: "a", address: "::1"), Speaker(id: "b", address: "::1")]

@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerStore — Connection", .serialized)
 @MainActor
@@ -159,8 +159,8 @@ struct SpeakerStoreConnectionTests {
         speakers.outputs = [.stub(level: 44)]
         var interfaces: [NetworkInterface] = []
         let store = SpeakerStore.makeForTesting(
-            config: configured("en15"), speakers: speakers, listInterfaces: { interfaces }
-        )
+            config: configured("en15"), speakers: speakers
+        ) { interfaces }
         interfaces = [NetworkInterface(name: "en15", label: "USB LAN", isActive: true)]
 
         await store.reload()

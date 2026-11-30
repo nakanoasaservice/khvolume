@@ -21,6 +21,7 @@ struct PopoverMenuRow: View {
                     Image(systemName: "checkmark")
                         .font(.body.weight(.semibold))
                         .foregroundStyle(.primary)
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.horizontal, 8)
@@ -28,6 +29,7 @@ struct PopoverMenuRow: View {
             .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .disabled(!isEnabled)
         .background {
             RoundedRectangle(cornerRadius: 6, style: .continuous)

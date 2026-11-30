@@ -1,10 +1,9 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerDirectory — UserDefaults")
 struct SpeakerDirectoryTests {
-
     private let left = Speaker(id: "Left-1", address: "fe80::1")
     private let right = Speaker(id: "Right-2", address: "fe80::2")
 

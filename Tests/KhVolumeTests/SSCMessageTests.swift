@@ -1,10 +1,9 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SSCMessage — building and parsing")
 struct SSCMessageTests {
-
     @Test("set messages match what khtool sent")
     func setMessages() {
         #expect(SSCMessage.setLevel(49) == #"{"audio":{"out":{"level":49.0}}}"#)

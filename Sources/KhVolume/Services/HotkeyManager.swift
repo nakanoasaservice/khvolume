@@ -1,6 +1,6 @@
 import AppKit
-import KeyboardShortcuts
 import Foundation
+import KeyboardShortcuts
 
 extension KeyboardShortcuts.Name {
     static let volumeUp = Self("volumeUp", initial: .init(.equal, modifiers: [.option]))

@@ -1,5 +1,5 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerStore — Mute", .serialized)
 @MainActor

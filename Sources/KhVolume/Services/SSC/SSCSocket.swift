@@ -102,12 +102,12 @@ final class SSCSocket {
     private func send(_ bytes: [UInt8], until deadline: Date) throws(Failure) {
         var offset = 0
         while offset < bytes.count {
-            let sent = bytes.withUnsafeBytes { buffer in
-                Darwin.send(fd, buffer.baseAddress! + offset, bytes.count - offset, 0)
+            let sent = bytes[offset...].withUnsafeBytes { buffer in
+                Darwin.send(fd, buffer.baseAddress, buffer.count, 0)
             }
             if sent > 0 {
                 offset += sent
-            } else if sent < 0 && (errno == EAGAIN || errno == EINTR) {
+            } else if sent < 0, errno == EAGAIN || errno == EINTR {
                 guard Self.wait(fd, for: Int16(POLLOUT), until: deadline) else { throw .timedOut }
             } else {
                 throw .io(Self.errnoMessage())
@@ -117,7 +117,7 @@ final class SSCSocket {
 
     private func receiveLine(until deadline: Date) throws(Failure) -> String {
         var data = [UInt8]()
-        var chunk = [UInt8](repeating: 0, count: 1024)
+        var chunk = [UInt8](repeating: 0, count: 1_024)
         while data.last != UInt8(ascii: "\n") {
             let count = chunk.withUnsafeMutableBytes { Darwin.recv(fd, $0.baseAddress, $0.count, 0) }
             if count > 0 {
@@ -139,7 +139,7 @@ final class SSCSocket {
             let remaining = deadline.timeIntervalSinceNow
             guard remaining > 0 else { return false }
             var pfd = pollfd(fd: fd, events: events, revents: 0)
-            let rc = poll(&pfd, 1, Int32(min(remaining * 1000, Double(Int32.max))))
+            let rc = poll(&pfd, 1, Int32(min(remaining * 1_000, Double(Int32.max))))
             if rc > 0 { return true }
             if rc == 0 { return false }
             if errno != EINTR { return false }

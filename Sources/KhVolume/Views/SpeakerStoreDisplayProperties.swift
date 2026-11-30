@@ -2,7 +2,6 @@
 /// These computed properties are pure derivations from store state used
 /// exclusively for rendering — they belong here rather than in the service.
 extension SpeakerStore {
-
     /// Formatted level label shared by HUD and popover; a dash when muted or when no level is known.
     func levelText(for level: Double) -> String {
         if isMuted || outputs.isEmpty { return "—" }

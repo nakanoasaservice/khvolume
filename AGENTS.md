@@ -10,19 +10,21 @@ Write issues, pull requests, and commit messages in English.
 
 ```bash
 # All tests
-xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS'
+xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -skipPackagePluginValidation
 
 # One suite
-xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -only-testing:KhVolumeTests/SSCSpeakerGroupTests
+xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -skipPackagePluginValidation -only-testing:KhVolumeTests/SSCSpeakerGroupTests
 
 # Against real speakers (skipped unless the interface is given)
-TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -only-testing:KhVolumeTests/SSCHardwareTests
+TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -skipPackagePluginValidation -only-testing:KhVolumeTests/SSCHardwareTests
 
 # Distributable app in dist/; --install also replaces /Applications/KH Volume.app and restarts a running copy
 ./scripts/build-app-bundle.sh
 ```
 
-- Run all tests after any code change. There is no linter or formatter.
+- Run all tests after any code change. There is no formatter.
+- SwiftLint runs as the `SwiftLintBuildToolPlugin` of the SwiftLintPlugins package on both targets, so a lint error fails the build and the tests. Its rules are in `.swiftlint.yml`; its version is pinned in `Package.resolved`, which Dependabot updates.
+- `xcodebuild` refuses to run a package plugin it has not been told to trust, hence `-skipPackagePluginValidation` on every command. In Xcode, accept "Trust & Enable" once.
 - The hardware test lowers the level by 1 dB and mutes for a moment, then restores both. Run it when a change touches `Services/SSC/`.
 - **Do not add a `Package.swift`.** `swift build` records the deployment target (macOS 14) as the linked SDK version, so macOS 26+ treats the app as built with an old SDK and drops the current system design. The Xcode project records the real SDK.
 - **The Xcode project lists every source file.** Adding, renaming or removing a Swift file also needs the matching entries in `KhVolume.xcodeproj/project.pbxproj`, or the build breaks.

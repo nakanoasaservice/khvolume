@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import KeyboardShortcuts
+import SwiftUI
 
 struct SettingsView: View {
     @Bindable var store: SpeakerStore
@@ -46,7 +46,10 @@ struct SettingsView: View {
             }
 
             Section("Advanced") {
-                Toggle("Allow increasing volume when left/right levels differ", isOn: $store.config.allowsIncreaseWhileUnbalanced)
+                Toggle(
+                    "Allow increasing volume when left/right levels differ",
+                    isOn: $store.config.allowsIncreaseWhileUnbalanced
+                )
                     .onChange(of: store.config.allowsIncreaseWhileUnbalanced) { _, _ in store.saveConfig() }
             }
         }
@@ -66,11 +69,13 @@ struct SettingsView: View {
 }
 
 private struct SettingsWindowLifecycleView: NSViewRepresentable {
-    func makeNSView(context: Context) -> LifecycleView {
+    func makeNSView(context _: Context) -> LifecycleView {
         LifecycleView()
     }
 
-    func updateNSView(_ nsView: LifecycleView, context: Context) {}
+    func updateNSView(_: LifecycleView, context _: Context) {
+        // The view only watches its window; there is no SwiftUI state to follow.
+    }
 
     final class LifecycleView: NSView {
         private weak var observedWindow: NSWindow?

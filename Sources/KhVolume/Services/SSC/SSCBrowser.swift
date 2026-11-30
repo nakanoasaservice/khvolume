@@ -49,7 +49,7 @@ enum SSCBrowser {
     /// on one LAN) otherwise resolves on whichever the system prefers, and that address is rejected.
     /// Falls back to an unpinned resolve in case the interface can't be required.
     private static func resolve(_ service: Service, interface: String) async -> String? {
-        if let selected = service.interface, case .service(let name, let type, let domain, _) = service.endpoint {
+        if let selected = service.interface, case let .service(name, type, domain, _) = service.endpoint {
             let endpoint = NWEndpoint.service(name: name, type: type, domain: domain, interface: selected)
             if let address = await resolve(endpoint, requiring: selected, interface: interface) { return address }
         }
@@ -68,7 +68,7 @@ enum SSCBrowser {
         }
         let connection = NWConnection(to: endpoint, using: parameters)
         let queue = DispatchQueue(label: "com.khvolume.ssc.resolve")
-        let address: String? = await withCheckedContinuation { continuation in
+        return await withCheckedContinuation { continuation in
             let finished = OSAllocatedUnfairLock(initialState: false)
             let finish: @Sendable (String?) -> Void = { value in
                 let alreadyFinished = finished.withLock { done in
@@ -92,7 +92,6 @@ enum SSCBrowser {
             connection.start(queue: queue)
             queue.asyncAfter(deadline: .now() + timeout) { finish(nil) }
         }
-        return address
     }
 
     private static func ipv6Address(of endpoint: NWEndpoint?, interface: String) -> String? {

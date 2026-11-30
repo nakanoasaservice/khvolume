@@ -53,8 +53,8 @@ enum NetworkInterfaceLister {
 
     /// `_IOWR('i', 56, struct ifmediareq)`; the macro is not imported into Swift.
     private static let siocgifmedia: UInt = {
-        let inout_: UInt = 0x8000_0000 | 0x4000_0000
+        let inOut: UInt = 0x8000_0000 | 0x4000_0000
         let size = UInt(MemoryLayout<ifmediareq>.size) & 0x1FFF
-        return inout_ | (size << 16) | (UInt(UInt8(ascii: "i")) << 8) | 56
+        return inOut | (size << 16) | (UInt(UInt8(ascii: "i")) << 8) | 56
     }()
 }

@@ -1,9 +1,8 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerError — errorDescription")
 struct SpeakerErrorTests {
-
     @Test("every error has a message for the popover", arguments: [
         (SpeakerError.noInterface, "No network interface selected"),
         (.noSpeakersFound(interface: "en15"), "No speakers found on en15"),

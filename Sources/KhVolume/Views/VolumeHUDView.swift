@@ -16,6 +16,7 @@ struct VolumeHUDView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 14)
+                    .accessibilityHidden(true)
 
                 VolumeHUDTrack(fraction: store.levelFraction)
 
@@ -23,6 +24,7 @@ struct VolumeHUDView: View {
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.white.opacity(0.85))
                     .frame(width: 14)
+                    .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 18)
@@ -69,7 +71,7 @@ private struct VolumeHUDTrack: View {
 }
 
 private struct VolumeHUDBackground: NSViewRepresentable {
-    func makeNSView(context: Context) -> NSVisualEffectView {
+    func makeNSView(context _: Context) -> NSVisualEffectView {
         let view = NSVisualEffectView()
         view.material = .hudWindow
         view.blendingMode = .behindWindow
@@ -82,5 +84,7 @@ private struct VolumeHUDBackground: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {}
+    func updateNSView(_: NSVisualEffectView, context _: Context) {
+        // The effect view has no SwiftUI state to follow.
+    }
 }

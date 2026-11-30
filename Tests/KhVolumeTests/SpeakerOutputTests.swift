@@ -1,9 +1,8 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 @Suite("SpeakerOutput — values derived for the group")
 struct SpeakerOutputTests {
-
     @Test("levels within the tolerance are balanced")
     func balanced() {
         #expect([SpeakerOutput.stub(id: "l", level: 50), .stub(id: "r", level: 50.02)].isBalanced)

@@ -1,5 +1,5 @@
-import Testing
 @testable import KhVolume
+import Testing
 
 /// These tests wait in real time: the hold and repeat delays are what is being tested.
 @Suite("HotkeyVolumeInteraction — tap and hold")

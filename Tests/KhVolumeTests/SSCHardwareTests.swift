@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import KhVolume
+import Testing
 
 /// End-to-end checks against real speakers. Skipped unless an interface is given:
 ///

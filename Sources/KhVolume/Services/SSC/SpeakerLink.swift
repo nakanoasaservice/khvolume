@@ -47,26 +47,32 @@ final class SpeakerLink: @unchecked Sendable {
     }
 
     private func sendNow(_ message: Message) throws(SpeakerError) -> Reply {
-        if name == nil {
-            name = SSCMessage.parseDeviceName(try exchange(SSCMessage.deviceNameQuery)) ?? speaker.address
-        }
-        if node == nil {
-            node = try outputNode()
-        }
-        let text = try exchange(message(node!))
-        if SSCMessage.isError(text) { throw .rejected(speaker: name!, reply: text) }
-        return Reply(id: speaker.id, name: name!, text: text, output: SSCMessage.parseOutput(text, node: node!))
+        let name = try deviceName()
+        let node = try outputNode()
+        let text = try exchange(message(node))
+        if SSCMessage.isError(text) { throw .rejected(speaker: name, reply: text) }
+        return Reply(id: speaker.id, name: name, text: text, output: SSCMessage.parseOutput(text, node: node))
+    }
+
+    private func deviceName() throws(SpeakerError) -> String {
+        if let name { return name }
+        let asked = SSCMessage.parseDeviceName(try exchange(SSCMessage.deviceNameQuery)) ?? speaker.address
+        name = asked
+        return asked
     }
 
     /// Asks the device what it is. A device that does not say is treated as a plain speaker.
     /// The fields are asked one at a time, as khtool does.
     private func outputNode() throws(SpeakerError) -> SSCMessage.OutputNode {
+        if let node { return node }
         let product = SSCMessage.parseProduct(try exchange(SSCMessage.productQuery))
         // Only a KH 750's node depends on its firmware.
         let version = product == SSCMessage.OutputNode.kh750
             ? SSCMessage.parseVersion(try exchange(SSCMessage.versionQuery))
             : nil
-        return SSCMessage.OutputNode(product: product, version: version)
+        let found = SSCMessage.OutputNode(product: product, version: version)
+        node = found
+        return found
     }
 
     private func exchange(_ message: String) throws(SpeakerError) -> String {

@@ -21,6 +21,7 @@ final class SpeakerStore {
     /// Debounce applied after a network path change before attempting recovery.
     private let networkRecoveryDelay: Duration
     private var networkRecoveryTask: Task<Void, Never>?
+    @ObservationIgnored private var sleepObserver: (any NSObjectProtocol)?
 
     /// The speaker operation queued last; each one waits for the one before it.
     private var lastOperation: Task<Void, Never>?
@@ -89,7 +90,7 @@ final class SpeakerStore {
             return
         }
         // Compared before clamping, so a step up at the limit is still refused.
-        if blocksLevelIncrease && level > self.level { return }
+        if blocksLevelIncrease, level > self.level { return }
 
         targetLevel = level.clamped(to: 0...config.maxLevel)
         guard !isWriting else { return }
@@ -233,7 +234,7 @@ final class SpeakerStore {
     private func observeSleep() {
         // Free the speakers' connection slots while asleep; requests reconnect after wake.
         // No quit handler is needed: the kernel closes BSD sockets when the process exits.
-        NSWorkspace.shared.notificationCenter.addObserver(
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification,
             object: nil,
             queue: .main
@@ -260,7 +261,7 @@ final class SpeakerStore {
             guard !Task.isCancelled else { return }
             loadInterfaces()
             // Reconnect only when not connected, to avoid interrupting normal operation
-            if connection != .connected && !interfaces.isEmpty {
+            if connection != .connected, !interfaces.isEmpty {
                 refresh()
             }
         }

@@ -33,10 +33,10 @@ final class SuspendingSpeakerGroup: SpeakerGroup {
 
     /// Yields until `count` requests are suspended.
     func waitForPending(_ count: Int = 1) async {
-        for _ in 0..<1000 where pending.count < count { await Task.yield() }
+        for _ in 0..<1_000 where pending.count < count { await Task.yield() }
     }
 
-    func connect(interface: String?, rescan: Bool) async throws(SpeakerError) -> [SpeakerOutput] {
+    func connect(interface _: String?, rescan: Bool) async throws(SpeakerError) -> [SpeakerOutput] {
         calls.append(.connect(rescan: rescan))
         return try await (suspendsConnect ? suspend() : connectAnswer).get()
     }
@@ -46,12 +46,14 @@ final class SuspendingSpeakerGroup: SpeakerGroup {
         return try await suspend().get()
     }
 
-    func setMuted(_ muted: Bool) async throws(SpeakerError) -> [SpeakerOutput] {
+    func setMuted(_ muted: Bool) throws(SpeakerError) -> [SpeakerOutput] {
         calls.append(.setMuted(muted))
         return try setMutedAnswer.get()
     }
 
-    func disconnect() async {}
+    func disconnect() {
+        // Nothing to close, and no test asserts on it.
+    }
 
     private func suspend() async -> Answer {
         await withCheckedContinuation { pending.append($0) }
