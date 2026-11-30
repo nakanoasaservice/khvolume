@@ -1,0 +1,26 @@
+included:
+  - Sources
+  - Tests
+
+# Multi-line literals end with a comma, so adding an element touches one line.
+trailing_comma:
+  mandatory_comma: true
+
+# Two-letter names follow the C APIs and the domain (fd, rc, ip, io, up); x and y are coordinates.
+identifier_name:
+  min_length: 2
+  excluded:
+    - x
+    - y
+
+# Parameterized tests take (input, input, expected) rows.
+large_tuple:
+  warning: 3
+
+# SwiftUI views keep their subviews as computed properties in one struct.
+type_body_length:
+  warning: 300
+
+disabled_rules:
+  # Lenient decoding is on purpose: a reply with invalid UTF-8 reaches the JSON parser and is rejected like any malformed reply.
+  - optional_data_string_conversion

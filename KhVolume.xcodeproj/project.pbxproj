@@ -305,6 +305,7 @@
 			);
 			dependencies = (
 				C0F2D893937DE271DE812A23 /* PBXTargetDependency */,
+				7DCF60A15E8293B4AD5F6071 /* PBXTargetDependency */,
 			);
 			name = KhVolumeTests;
 			packageProductDependencies = (
@@ -324,6 +325,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				6CBE5F904D7182A39C4E5F60 /* PBXTargetDependency */,
 			);
 			name = KhVolume;
 			packageProductDependencies = (
@@ -363,6 +365,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				96FEB4FD9DC537F63C926DE1 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */,
+				3F8B2C6D1A4E5F7091B2C3D4 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 2BDD30FA819271275C1C15D0 /* Products */;
@@ -460,6 +463,14 @@
 			isa = PBXTargetDependency;
 			target = A5366A4E256C4C34542498B1 /* KhVolume */;
 			targetProxy = D81EFE06790D7683BE4FA613 /* PBXContainerItemProxy */;
+		};
+		6CBE5F904D7182A39C4E5F60 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 4A9C3D7E2B5F6081A2C3D4E5 /* SwiftLintBuildToolPlugin */;
+		};
+		7DCF60A15E8293B4AD5F6071 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 5BAD4E8F3C6071928B3D4E5F /* SwiftLintBuildToolPlugin */;
 		};
 /* End PBXTargetDependency section */
 
@@ -708,6 +719,14 @@
 				minimumVersion = 3.1.0;
 			};
 		};
+		3F8B2C6D1A4E5F7091B2C3D4 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SimplyDanny/SwiftLintPlugins";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.65.1;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -715,6 +734,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 96FEB4FD9DC537F63C926DE1 /* XCRemoteSwiftPackageReference "KeyboardShortcuts" */;
 			productName = KeyboardShortcuts;
+		};
+		4A9C3D7E2B5F6081A2C3D4E5 /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F8B2C6D1A4E5F7091B2C3D4 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
+		};
+		5BAD4E8F3C6071928B3D4E5F /* SwiftLintBuildToolPlugin */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3F8B2C6D1A4E5F7091B2C3D4 /* XCRemoteSwiftPackageReference "SwiftLintPlugins" */;
+			productName = "plugin:SwiftLintBuildToolPlugin";
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

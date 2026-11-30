@@ -46,7 +46,10 @@ struct SettingsView: View {
             }
 
             Section("Advanced") {
-                Toggle("Allow increasing volume when left/right levels differ", isOn: $store.config.allowsIncreaseWhileUnbalanced)
+                Toggle(
+                    "Allow increasing volume when left/right levels differ",
+                    isOn: $store.config.allowsIncreaseWhileUnbalanced
+                )
                     .onChange(of: store.config.allowsIncreaseWhileUnbalanced) { _, _ in store.saveConfig() }
             }
         }

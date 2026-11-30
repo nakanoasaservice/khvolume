@@ -59,11 +59,11 @@ For distribution signing and notarization, see `scripts/sign-app.sh`.
 ## Development
 
 ```bash
-# Open in Xcode and run the KhVolume scheme
+# Open in Xcode and run the KhVolume scheme (accept "Trust & Enable" for the SwiftLint plugin once)
 open KhVolume.xcodeproj
 
 # Run tests
-xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS'
+xcodebuild test -project KhVolume.xcodeproj -scheme KhVolume -destination 'platform=macOS' -skipPackagePluginValidation
 ```
 
 Settings and the scanned speaker list are stored in UserDefaults (`defaults read <bundle id>`).
