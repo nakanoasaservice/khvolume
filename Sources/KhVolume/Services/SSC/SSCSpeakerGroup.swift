@@ -44,15 +44,16 @@ actor SSCSpeakerGroup: SpeakerGroup {
         try await apply { SSCMessage.setMuted(muted, node: $0) }
     }
 
-    func disconnect() {
-        links.forEach { $0.close() }
+    func disconnect() async {
+        for link in links { await link.close() }
     }
 
     private func openLinks(on interface: String, rescan: Bool) async throws(SpeakerError) {
-        disconnect()
+        let old = links
         links = []
         outputs = []
         self.interface = interface
+        for link in old { await link.close() }
 
         func link(_ speaker: Speaker) -> SpeakerLink {
             SpeakerLink(speaker: speaker, interface: interface, port: port, timeout: timeout)
@@ -70,11 +71,15 @@ actor SSCSpeakerGroup: SpeakerGroup {
     /// speaker; it is left out, so that it cannot fail every request to the group.
     private func speakersOnly(_ found: [SpeakerLink]) async -> [SpeakerLink] {
         let answers = await send({ SSCMessage.outputQuery($0) }, to: found)
-        return zip(found, answers).compactMap { link, answer in
-            guard case .failure(.rejected) = answer else { return link }
-            link.close()
-            return nil
+        var speakers: [SpeakerLink] = []
+        for (link, answer) in zip(found, answers) {
+            if case .failure(.rejected) = answer {
+                await link.close()
+            } else {
+                speakers.append(link)
+            }
         }
+        return speakers
     }
 
     private func readOutputs() async throws(SpeakerError) -> [SpeakerOutput] {
