@@ -5,7 +5,11 @@ import Observation
 @Observable
 @MainActor
 final class SpeakerStore {
-    var config: AppConfig
+    /// The settings. A change is stored at once, so nothing that changes one has to save it.
+    var config: AppConfig {
+        didSet { AppDefaults.saveConfig(config, to: defaults) }
+    }
+
     var interfaces: [NetworkInterface] = []
     /// What the speakers last reported; empty while nothing is known.
     /// Not `private(set)` so tests can start from a known state, like `connection`.
@@ -71,12 +75,6 @@ final class SpeakerStore {
 
     var errorMessage: String? {
         if case .failed(let error) = connection { error.errorDescription } else { nil }
-    }
-
-    // MARK: - Config persistence
-
-    func saveConfig() {
-        AppDefaults.saveConfig(config, to: defaults)
     }
 
     // MARK: - Volume
@@ -161,7 +159,6 @@ final class SpeakerStore {
     func selectInterface(_ name: String) async {
         guard !isSearching else { return }
         config.networkInterface = name
-        saveConfig()
         await search()
     }
 

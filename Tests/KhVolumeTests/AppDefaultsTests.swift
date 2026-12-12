@@ -1,5 +1,6 @@
 import Foundation
 @testable import KhVolume
+import SwiftUI
 import Testing
 
 @Suite("AppDefaults — config persistence")
@@ -81,5 +82,20 @@ struct AppDefaultsTests {
         AppDefaults.saveConfig(config, to: defaults)
 
         #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == nil)
+    }
+
+    /// Nothing that changes a setting saves it: the store does.
+    @Test("a setting changed in the store is stored at once")
+    @MainActor
+    func storeSavesChanges() {
+        let defaults = UserDefaults.makeForTesting()
+        let store = SpeakerStore.makeForTesting(defaults: defaults)
+
+        store.config.levelLimit = 80
+        #expect(AppDefaults.loadConfig(from: defaults).levelLimit == 80)
+
+        // The way a control in the settings window changes one.
+        Bindable(store).config.levelStep.wrappedValue = 3
+        #expect(AppDefaults.loadConfig(from: defaults).levelStep == 3)
     }
 }

@@ -30,14 +30,12 @@ struct SettingsView: View {
                             .frame(width: 52, alignment: .trailing)
                     }
                 }
-                .onChange(of: store.config.levelLimit) { _, _ in store.saveConfig() }
 
                 Picker("Volume step", selection: $store.config.levelStep) {
                     Text("1 dB").tag(1.0)
                     Text("3 dB").tag(3.0)
                     Text("6 dB").tag(6.0)
                 }
-                .onChange(of: store.config.levelStep) { _, _ in store.saveConfig() }
             }
 
             Section("Shortcuts") {
@@ -71,7 +69,6 @@ struct SettingsView: View {
                     "Allow increasing volume when left/right levels differ",
                     isOn: $store.config.allowsIncreaseWhileUnbalanced
                 )
-                    .onChange(of: store.config.allowsIncreaseWhileUnbalanced) { _, _ in store.saveConfig() }
             }
         }
         .formStyle(.grouped)
