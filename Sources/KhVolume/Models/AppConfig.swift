@@ -11,8 +11,11 @@ struct AppConfig: Codable, Equatable {
     var allowsIncreaseWhileUnbalanced: Bool = false
     /// When the keyboard's volume keys set the speakers' level instead of the Mac's volume; nil
     /// leaves the keys to the Mac.
-    /// Optional, so a config stored before this setting existed still decodes.
-    var volumeKeys: VolumeKeysScope?
+    ///
+    /// A new config starts with the keys taken. Nil is stored as no value at all, which is also
+    /// what a config from before this setting has: so an update from such a version leaves the
+    /// keys to the Mac, and that config still decodes.
+    var volumeKeys: VolumeKeysScope? = .anyOutput
 
     enum CodingKeys: String, CodingKey {
         case networkInterface = "interface"

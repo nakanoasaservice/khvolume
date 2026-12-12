@@ -21,8 +21,8 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 1. Your Mac and the speakers share a network connection (usually Ethernet to the speaker’s RJ45 port).
 2. KH Volume finds the speakers via Bonjour (`_ssc._tcp`) and keeps one SSC connection open to each, sending commands over the LAN.
 3. The app displays the current DSP level in the menu bar, featuring a popover similar to the native macOS Sound interface.
-4. Optional global shortcuts (default **⌥=** / **⌥-**) allow you to adjust the level without opening the popover.
-5. Optionally, the keyboard's own volume and mute keys control the speakers: always, or only while your Mac plays through the audio interface they are wired to (see [Volume keys](#volume-keys)).
+4. The keyboard's own volume and mute keys control the speakers: always, or only while your Mac plays through the audio interface they are wired to (see [Volume keys](#volume-keys)).
+5. Optional global shortcuts, which you record in **Settings → Shortcuts**, adjust the level too. None is set until you record one.
 
 **Important:** The control mechanism operates entirely over the network control plane, independent of the audio bitstream. This means your Mac can output pristine audio via a digital S/PDIF connection while the volume level is managed separately over Ethernet via SSC.
 
@@ -32,14 +32,14 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 - Mute toggle functionality
 - Network interface picker (supports USB Ethernet adapters, built-in LAN, etc.)
 - Per-app volume cap (“volume limit”) and customizable step sizes (1 / 3 / 6 dB)
-- Global keyboard shortcuts (customizable in Sound Settings)
 - The keyboard's volume keys, always or only while the Mac plays through a chosen output device
+- Global keyboard shortcuts of your own choice (none until you record them in Settings)
 - Open at Login support (requires a signed app in `/Applications`)
 - Left/right level mismatch warning for stereo pairs
 
 ## Volume keys
 
-Turn on **Settings → Volume keys → Control the speakers with the volume keys** and the keyboard's volume up, volume down and mute keys set the speakers' level, one **volume step** per press, while macOS does not react to them. It is off until you turn it on. **While sound output is** says when the keys are the speakers':
+With **Settings → Volume keys → Control the speakers with the volume keys** on, the keyboard's volume up, volume down and mute keys set the speakers' level, one **volume step** per press, while macOS does not react to them. A new install starts with it on and set to **Any device**; an install updated from 1.2.1 or earlier starts with it off. **While sound output is** says when the keys are the speakers':
 
 - **Any device**: always. Use this when the sound reaches the speakers from somewhere else than the Mac's output, or when you never want the keys to change the Mac's volume.
 - **A device** (your audio interface or DAC): only while the Mac plays sound through it. While the Mac plays through anything else (its own speakers, headphones, a display), the keys control the Mac's volume as usual. Switching the output in Control Center is all it takes.

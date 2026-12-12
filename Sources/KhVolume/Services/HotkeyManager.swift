@@ -2,10 +2,13 @@ import AppKit
 import Foundation
 import KeyboardShortcuts
 
+/// No shortcut is set until the user records one in the settings: the keyboard's volume keys
+/// are the default way in, and an app should not take key combinations nobody asked it to.
+/// Versions up to 1.2.1 set ⌥=, ⌥- and ⌃⌥M at first launch; whoever has those keeps them.
 extension KeyboardShortcuts.Name {
-    static let volumeUp = Self("volumeUp", initial: .init(.equal, modifiers: [.option]))
-    static let volumeDown = Self("volumeDown", initial: .init(.minus, modifiers: [.option]))
-    static let muteToggle = Self("muteToggle", initial: .init(.m, modifiers: [.control, .option]))
+    static let volumeUp = Self("volumeUp")
+    static let volumeDown = Self("volumeDown")
+    static let muteToggle = Self("muteToggle")
 }
 
 /// The global hotkeys and the keyboard's volume keys: an input to the store, like the views,
