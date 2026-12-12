@@ -15,18 +15,22 @@ enum KhVolumeMain {
 struct KhVolumeApp: App {
     @State private var store: SpeakerStore
     @State private var loginItem = LoginItem()
+    @State private var volumeKeys: VolumeKeys
     /// Kept for the life of the app; the hotkey handlers hold it weakly.
     private let hotkeys: HotkeyManager
 
     init() {
         let store = SpeakerStore()
-        let hotkeys = HotkeyManager(store: store)
+        let volumeKeys = VolumeKeys(store: store)
+        let hotkeys = HotkeyManager(store: store, volumeKeys: volumeKeys)
         _store = State(initialValue: store)
+        _volumeKeys = State(initialValue: volumeKeys)
         self.hotkeys = hotkeys
         // Started here, not from a view, so volume and hotkeys work before the popover is opened.
         Task { @MainActor in
             hotkeys.register()
             store.start()
+            volumeKeys.start()
         }
     }
 
@@ -39,7 +43,7 @@ struct KhVolumeApp: App {
         .menuBarExtraStyle(.window)
 
         Settings {
-            SettingsView(store: store, loginItem: loginItem)
+            SettingsView(store: store, loginItem: loginItem, volumeKeys: volumeKeys)
         }
         .windowResizability(.contentSize)
         .defaultSize(width: 420, height: 440)

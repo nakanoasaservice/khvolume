@@ -26,6 +26,18 @@ struct HotkeyVolumeInteractionTests {
         #expect(store.level == 49)
     }
 
+    @Test("a keyboard volume key press is one step, with nothing left running")
+    func step() async throws {
+        var steps = 0
+        let (keys, store) = makeKeys { steps += 1 }
+
+        keys.step(.up)
+        try await Task.sleep(for: .milliseconds(100))
+
+        #expect(steps == 1)
+        #expect(store.level == 51)
+    }
+
     @Test("holding repeats the step, and releasing stops it")
     func holdRepeatsUntilRelease() async throws {
         var steps = 0

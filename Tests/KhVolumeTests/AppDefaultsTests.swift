@@ -10,6 +10,7 @@ struct AppDefaultsTests {
         var config = AppConfig()
         config.networkInterface = "en15"
         config.levelLimit = 75
+        config.volumeKeys = .output(device: AudioOutputDevice(uid: "usb:port1", name: "Interface"))
         AppDefaults.saveConfig(config, to: defaults)
         #expect(AppDefaults.loadConfig(from: defaults) == config)
     }
@@ -43,6 +44,8 @@ struct AppDefaultsTests {
         #expect(config.levelLimit == 70)
         #expect(config.levelStep == 3)
         #expect(config.allowsIncreaseWhileUnbalanced)
+        // Added later and optional, so the config above still decodes without it.
+        #expect(config.volumeKeys == nil)
     }
 
     @Test("a config that lacks a setting is replaced with the defaults")
