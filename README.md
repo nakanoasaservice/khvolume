@@ -20,7 +20,7 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 
 1. Your Mac and the speakers share a network connection (usually Ethernet to the speaker’s RJ45 port).
 2. KH Volume finds the speakers via Bonjour (`_ssc._tcp`) and keeps one SSC connection open to each, sending commands over the LAN.
-3. The app displays the current DSP level in the menu bar, featuring a popover similar to the native macOS Sound interface.
+3. A menu bar icon opens a popover, similar to the native macOS Sound interface, with the current DSP level and a slider.
 4. The keyboard's own volume and mute keys control the speakers: always, or only while your Mac plays through the audio interface they are wired to (see [Volume keys](#volume-keys)).
 5. Optional global shortcuts, which you record in **Settings → Shortcuts**, adjust the level too. None is set until you record one.
 
@@ -28,7 +28,7 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 
 ## Features
 
-- Menu bar level display and slider for quick access
+- Menu bar popover with the current level and a slider for quick access
 - Mute toggle functionality
 - Network interface picker (supports USB Ethernet adapters, built-in LAN, etc.)
 - Per-app volume cap (“volume limit”) and customizable step sizes (1 / 3 / 6 dB)
