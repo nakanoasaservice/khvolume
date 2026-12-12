@@ -1,4 +1,5 @@
-import ApplicationServices
+// `kAXTrustedCheckOptionPrompt` is a C global, which Swift 6 takes for shared mutable state.
+@preconcurrency import ApplicationServices
 import Observation
 import OSLog
 
