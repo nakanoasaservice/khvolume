@@ -38,12 +38,6 @@ struct SettingsView: View {
                 }
             }
 
-            Section("Shortcuts") {
-                KeyboardShortcuts.Recorder("Volume Up", name: .volumeUp)
-                KeyboardShortcuts.Recorder("Volume Down", name: .volumeDown)
-                KeyboardShortcuts.Recorder("Mute", name: .muteToggle)
-            }
-
             Section("Volume keys") {
                 Toggle("Control the speakers with the volume keys", isOn: Binding(
                     get: { volumeKeys.scope != nil },
@@ -62,6 +56,12 @@ struct SettingsView: View {
                     }
                 }
                 volumeKeysNote
+            }
+
+            Section("Shortcuts") {
+                KeyboardShortcuts.Recorder("Volume Up", name: .volumeUp)
+                KeyboardShortcuts.Recorder("Volume Down", name: .volumeDown)
+                KeyboardShortcuts.Recorder("Mute", name: .muteToggle)
             }
 
             Section("Advanced") {
