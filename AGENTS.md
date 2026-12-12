@@ -36,6 +36,7 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 - The debug build has the same bundle id as an installed `/Applications/KH Volume.app`, so both would register the same global hotkeys and share settings. Quit the installed one first.
 - Settings live in UserDefaults: `defaults read com.khvolume.app` shows `config` (`AppConfig`) and `speakers` (`{mDNS name: IPv6 address}` from the last scan). There is no migration: a stored `config` that does not decode (a setting was added or its type changed) is replaced with the defaults at launch. Renaming a property of `AppConfig` is safe as long as its `CodingKeys` name stays.
 - It is a menu bar app (`LSUIElement`): there is no window to look for after launch.
+- The app writes to the system log under the subsystem `com.khvolume.app`: `log show --last 5m --predicate 'subsystem == "com.khvolume.app"'` shows who has the volume keys, why a speaker did not answer and why the login item could not be switched. **Log with `Logger` (the loggers are in `Services/Logging.swift`) and mark the values `privacy: .public`.** The system log shows a line from `NSLog` as `<private>`, and likewise any value in a `Logger` line that is not marked.
 
 ## Speakers and SSC
 
