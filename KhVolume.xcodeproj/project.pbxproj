@@ -12,11 +12,11 @@
 		0FA58754E5470673263DA6EC /* SpeakerStoreVolumeConcurrencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBC811D438C7684D2325AE9C /* SpeakerStoreVolumeConcurrencyTests.swift */; };
 		0FF259952B80B2B54B352EAF /* SpeakerStoreMuteTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79385C3DE8B0927B6014BBC3 /* SpeakerStoreMuteTests.swift */; };
 		1054B5061C33F95FF54B7A8F /* LoginItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4D2CAE41B892D1ECA887C5D /* LoginItem.swift */; };
-		17A53D9687D7D0FF723CFC9E /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29BF772FA72D56E61509E97E /* HotkeyManager.swift */; };
+		17A53D9687D7D0FF723CFC9E /* Shortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29BF772FA72D56E61509E97E /* Shortcuts.swift */; };
 		17A5A4CFDA03C4B137C23F7C /* SpeakerStoreTestHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35BE4E8BB5D613C8EA7C8A4 /* SpeakerStoreTestHelpers.swift */; };
 		2D285D19D99E574FB77B36D5 /* SpeakerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF19B73105D54E33739E3AEA /* SpeakerStore.swift */; };
 		3A5AE5DAC491D754BF73316D /* SpeakerStoreDerivedStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71E9A32E328389A6576A551 /* SpeakerStoreDerivedStateTests.swift */; };
-		40398FC47F8CC4B0E3631FE6 /* HotkeyVolumeInteraction.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60CC07A65FB714EABAF2531 /* HotkeyVolumeInteraction.swift */; };
+		40398FC47F8CC4B0E3631FE6 /* KeyInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = F60CC07A65FB714EABAF2531 /* KeyInput.swift */; };
 		4D1D449826F7DAED3E54CEB3 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8DB8AC5768B2A2B07B7CB3 /* AppConfig.swift */; };
 		5CF6BE010AB431B17A1D5DB2 /* PopoverMenuRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F6BDF558358FF89E6D0F712 /* PopoverMenuRow.swift */; };
 		6228280FA10ED8D11D0890BF /* VolumeHUDController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F29B1EFC8141001C78955B /* VolumeHUDController.swift */; };
@@ -24,7 +24,7 @@
 		69E60156AD7DE07AA42428CF /* VolumePopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8F77905869BE58F7A43C85 /* VolumePopoverView.swift */; };
 		6B74A1EDF66DEB734AF7CCCD /* AppDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0572A62B659E31B297B14CEE /* AppDefaults.swift */; };
 		76CEF1DEC3DEF4B2AC34B572 /* SpeakerErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFC6EB8432502459D66F30FE /* SpeakerErrorTests.swift */; };
-		A7C1E5F2B3D44A6E9F0C1D2E /* HotkeyVolumeInteractionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D2F6A3C4E55B7FA01D2E3F /* HotkeyVolumeInteractionTests.swift */; };
+		A7C1E5F2B3D44A6E9F0C1D2E /* KeyInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D2F6A3C4E55B7FA01D2E3F /* KeyInputTests.swift */; };
 		77ABD2A70B4717217C6E1F94 /* AppConfigTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34D442D215FE9FE7377D43AC /* AppConfigTests.swift */; };
 		7E23CB66EBBE7BE06D8A8493 /* SSCSpeakerGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD295A7B75C37830941D9E8B /* SSCSpeakerGroup.swift */; };
 		872AE82AEE5878B541118DD0 /* MockNetworkPathMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8719BA50AFCFA05772BF7B52 /* MockNetworkPathMonitor.swift */; };
@@ -89,7 +89,7 @@
 		0EACC9ABDE7C661F68426BAF /* MockSpeakerGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockSpeakerGroup.swift; sourceTree = "<group>"; };
 		161AA6DA806B6748E4D32455 /* PopoverKeyboardHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverKeyboardHandler.swift; sourceTree = "<group>"; };
 		191F58C2C957D01F428EFD6B /* SpeakerStoreConnectionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerStoreConnectionTests.swift; sourceTree = "<group>"; };
-		29BF772FA72D56E61509E97E /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
+		29BF772FA72D56E61509E97E /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
 		2F6BDF558358FF89E6D0F712 /* PopoverMenuRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverMenuRow.swift; sourceTree = "<group>"; };
 		34D442D215FE9FE7377D43AC /* AppConfigTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfigTests.swift; sourceTree = "<group>"; };
 		5332559AF4F6F90788A47985 /* KhVolumeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KhVolumeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -115,9 +115,9 @@
 		DE2FB7FCFE5689548784F209 /* SuspendingSpeakerGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuspendingSpeakerGroup.swift; sourceTree = "<group>"; };
 		E35BE4E8BB5D613C8EA7C8A4 /* SpeakerStoreTestHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerStoreTestHelpers.swift; sourceTree = "<group>"; };
 		EFC6EB8432502459D66F30FE /* SpeakerErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerErrorTests.swift; sourceTree = "<group>"; };
-		B8D2F6A3C4E55B7FA01D2E3F /* HotkeyVolumeInteractionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyVolumeInteractionTests.swift; sourceTree = "<group>"; };
+		B8D2F6A3C4E55B7FA01D2E3F /* KeyInputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyInputTests.swift; sourceTree = "<group>"; };
 		F1A8B151312045C08CCF1D27 /* SpeakerOutputTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerOutputTests.swift; sourceTree = "<group>"; };
-		F60CC07A65FB714EABAF2531 /* HotkeyVolumeInteraction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyVolumeInteraction.swift; sourceTree = "<group>"; };
+		F60CC07A65FB714EABAF2531 /* KeyInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyInput.swift; sourceTree = "<group>"; };
 		FBC811D438C7684D2325AE9C /* SpeakerStoreVolumeConcurrencyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerStoreVolumeConcurrencyTests.swift; sourceTree = "<group>"; };
 		FF19B73105D54E33739E3AEA /* SpeakerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeakerStore.swift; sourceTree = "<group>"; };
 		5771223DDA2CF9ABDAB91762 /* SSCBrowser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SSCBrowser.swift; sourceTree = "<group>"; };
@@ -222,7 +222,7 @@
 				5A0303371509180C2ED607FB /* SpeakerDirectoryTests.swift */,
 				34D442D215FE9FE7377D43AC /* AppConfigTests.swift */,
 				EFC6EB8432502459D66F30FE /* SpeakerErrorTests.swift */,
-				B8D2F6A3C4E55B7FA01D2E3F /* HotkeyVolumeInteractionTests.swift */,
+				B8D2F6A3C4E55B7FA01D2E3F /* KeyInputTests.swift */,
 				C78D93D80756475F8F1DCC44 /* VolumeKeyEventTests.swift */,
 				13DA43D73DB74ACFA670BDF7 /* VolumeKeysTests.swift */,
 				A0B37C9E22DA488784B4E2E0 /* SystemAudioOutputMonitorTests.swift */,
@@ -299,8 +299,8 @@
 				F0BFFC4D7D57455218FF2422 /* SpeakerDirectory.swift */,
 				DED3DFB5F5C56EF460FBFF29 /* SpeakerGroup.swift */,
 				0572A62B659E31B297B14CEE /* AppDefaults.swift */,
-				29BF772FA72D56E61509E97E /* HotkeyManager.swift */,
-				F60CC07A65FB714EABAF2531 /* HotkeyVolumeInteraction.swift */,
+				29BF772FA72D56E61509E97E /* Shortcuts.swift */,
+				F60CC07A65FB714EABAF2531 /* KeyInput.swift */,
 				3E46A6FD5DCA43B8BF8B628E /* AudioOutputMonitor.swift */,
 				200F27067436423AA8DBEA55 /* VolumeKeyTap.swift */,
 				DAF92ABD22E74850B96F97C8 /* VolumeKeys.swift */,
@@ -432,7 +432,7 @@
 				CA9978817AED0880EF1E8440 /* SpeakerDirectoryTests.swift in Sources */,
 				77ABD2A70B4717217C6E1F94 /* AppConfigTests.swift in Sources */,
 				76CEF1DEC3DEF4B2AC34B572 /* SpeakerErrorTests.swift in Sources */,
-				A7C1E5F2B3D44A6E9F0C1D2E /* HotkeyVolumeInteractionTests.swift in Sources */,
+				A7C1E5F2B3D44A6E9F0C1D2E /* KeyInputTests.swift in Sources */,
 				04A79E3411C04FCBAFF89A02 /* VolumeKeyEventTests.swift in Sources */,
 				B6B1737023844119AACCFEA4 /* VolumeKeysTests.swift in Sources */,
 				2BD4C72F151F454DA432FB7E /* SystemAudioOutputMonitorTests.swift in Sources */,
@@ -468,8 +468,8 @@
 				BB600F507DC5B28646796146 /* Comparable+Clamped.swift in Sources */,
 				4D1D449826F7DAED3E54CEB3 /* AppConfig.swift in Sources */,
 				6B74A1EDF66DEB734AF7CCCD /* AppDefaults.swift in Sources */,
-				17A53D9687D7D0FF723CFC9E /* HotkeyManager.swift in Sources */,
-				40398FC47F8CC4B0E3631FE6 /* HotkeyVolumeInteraction.swift in Sources */,
+				17A53D9687D7D0FF723CFC9E /* Shortcuts.swift in Sources */,
+				40398FC47F8CC4B0E3631FE6 /* KeyInput.swift in Sources */,
 				731A35375639471E8B3BF1AB /* VolumeKeysScope.swift in Sources */,
 				5D6B73C5F38947678164F648 /* AudioOutputDevice.swift in Sources */,
 				042A7CF3FB4E401FA4B6220E /* VolumeKeyEvent.swift in Sources */,
