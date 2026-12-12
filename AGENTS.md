@@ -28,7 +28,8 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 - The hardware test lowers the level by 1 dB and mutes for a moment, then restores both. Run it when a change touches `Services/SSC/`.
 - **Do not add a `Package.swift`.** `swift build` records the deployment target (macOS 14) as the linked SDK version, so macOS 26+ treats the app as built with an old SDK and drops the current system design. The Xcode project records the real SDK.
 - **The Xcode project lists every source file.** Adding, renaming or removing a Swift file also needs the matching entries in `KhVolume.xcodeproj/project.pbxproj`, or the build breaks.
-- Swift 5 language mode, macOS 14 minimum, Xcode 26+.
+- Swift 6 language mode, macOS 14 minimum, Xcode 26+.
+- **In Swift 6 mode a callback can stop the app at run time, and the compiler says nothing.** A closure written inside a `@MainActor` type and given to a system API is on the main actor too, unless the API's parameter is `@Sendable`. When the API then calls it on another thread, the app is stopped. So before adding a callback, look at the type of the parameter and at the thread or queue the API calls back on. The block of `AudioObjectAddPropertyListenerBlock` is not `@Sendable`, so its listeners have to stay on the main queue.
 
 ## Running the app by hand
 
