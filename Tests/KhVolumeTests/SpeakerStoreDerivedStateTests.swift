@@ -84,6 +84,26 @@ struct SpeakerStoreDerivedStateTests {
         #expect(store.levelFraction == 0.8)
     }
 
+    // MARK: levelSymbolName
+
+    @Test("levelSymbolName has more waves for a higher level", arguments: [
+        (0.0, "speaker.fill"),
+        (1.0, "speaker.wave.1.fill"),
+        (33.0, "speaker.wave.1.fill"),
+        (34.0, "speaker.wave.2.fill"),
+        (66.0, "speaker.wave.2.fill"),
+        (67.0, "speaker.wave.3.fill"),
+        (100.0, "speaker.wave.3.fill"),
+    ])
+    func levelSymbol(level: Double, expected: String) {
+        #expect(store(levelLimit: 100, outputs: [.stub(level: level)]).levelSymbolName == expected)
+    }
+
+    @Test("levelSymbolName is the crossed-out speaker when muted")
+    func levelSymbolMuted() {
+        #expect(store(outputs: [.stub(level: 80, isMuted: true)]).levelSymbolName == "speaker.slash.fill")
+    }
+
     // MARK: isVolumeSliderDisabled
 
     @Test("isVolumeSliderDisabled true when muted")
