@@ -3,10 +3,6 @@
 import Observation
 import OSLog
 
-/// Public, unlike `NSLog`, whose text the system log hides: the status is how to tell from
-/// outside the app why the keys are or are not taken.
-private let logger = Logger(subsystem: "com.khvolume.app", category: "VolumeKeys")
-
 /// Gives the keyboard's volume keys to the speakers when the settings say so: always, or only
 /// while the Mac plays sound through a chosen output device. The rest of the time the keys are
 /// left to the Mac.
@@ -82,7 +78,8 @@ final class VolumeKeys {
         outputDevices = outputs.outputDevices()
         let previous = status
         status = takeOrReleaseKeys()
-        if status != previous { logger.notice("\(String(describing: self.status), privacy: .public)") }
+        // The status in the log is how to tell from outside the app why the keys are or are not taken.
+        if status != previous { Logger.volumeKeys.notice("\(String(describing: self.status), privacy: .public)") }
         if status == .needsPermission {
             waitForPermission()
         } else {
