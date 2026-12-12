@@ -64,6 +64,11 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 - The shortcut names have no initial shortcut, on purpose: a new install has none until the user records one. Versions up to 1.2.1 wrote ⌥=, ⌥- and ⌃⌥M to UserDefaults at first launch (`KeyboardShortcuts_volumeUp` and so on), and those stay for whoever has them.
 - Nothing in the tests presses a key: `SystemVolumeKeyTap` is only checked by hand. Without a person at the keyboard, `CGGetEventTapList` shows whether the tap is installed (the app's pid, mask `0x4000`), and `log show --last 5m --predicate 'subsystem == "com.khvolume.app"'` shows the status changes.
 
+## Volume HUD
+
+- The HUD copies the system's volume HUD: a capsule of Liquid Glass (the HUD material before macOS 26). The glass an app gets has no light along its upper and lower edge, which the system's HUD has, so `VolumeHUDRim` draws it. Its amounts were measured from a screenshot of the system's HUD on macOS 27; measure again before changing them.
+- No test looks at the HUD. It was checked on screen: a temporary test called `VolumeHUDController.present()` over a window of one colour, and `screencapture -R` took that part of the screen (the terminal needs the Screen Recording permission). The path for macOS 14 and 15 was only run on macOS 27, by changing the availability checks for the capture.
+
 ## Tests
 
 - Tests run inside the app as their host; `KhVolumeMain` starts an empty app when `XCTestConfigurationFilePath` is set. So **`UserDefaults.standard` in a test is the real app's settings**: use `UserDefaults.makeForTesting()` and `SpeakerStore.makeForTesting`.
