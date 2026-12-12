@@ -10,6 +10,8 @@ final class VolumeHUDController {
 
     private let hideDelay: Duration = .milliseconds(1_500)
     private let slideOffset: CGFloat = 10
+    /// From the capsule to the menu bar and to the edge of the screen. The panel is larger than the
+    /// capsule by `VolumeHUDView.margin` on every side.
     private let menuBarGap: CGFloat = 8
     private let screenEdgeMargin: CGFloat = 8
 
@@ -63,7 +65,7 @@ final class VolumeHUDController {
         }
 
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 300, height: 72),
+            contentRect: NSRect(x: 0, y: 0, width: 340, height: 96),
             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
             backing: .buffered,
             defer: true
@@ -72,7 +74,12 @@ final class VolumeHUDController {
         panel.level = .popUpMenu
         panel.isOpaque = false
         panel.backgroundColor = .clear
-        panel.hasShadow = true
+        // Liquid Glass comes with its own shadow. The material used before macOS 26 has none.
+        if #available(macOS 26, *) {
+            panel.hasShadow = false
+        } else {
+            panel.hasShadow = true
+        }
         panel.hidesOnDeactivate = false
         panel.isMovableByWindowBackground = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
@@ -90,8 +97,8 @@ final class VolumeHUDController {
         panel.layoutIfNeeded()
         let size = panel.frame.size
         let visible = screen.visibleFrame
-        let x = visible.maxX - screenEdgeMargin - size.width
-        let y = visible.maxY - menuBarGap - size.height
+        let x = visible.maxX - screenEdgeMargin + VolumeHUDView.margin - size.width
+        let y = visible.maxY - menuBarGap + VolumeHUDView.margin - size.height
 
         panel.setFrame(
             NSRect(x: x, y: y, width: size.width, height: size.height),
