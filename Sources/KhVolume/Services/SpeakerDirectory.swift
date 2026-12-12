@@ -2,6 +2,8 @@ import Foundation
 
 /// The speakers found by the last scan, kept in UserDefaults as `{"<mDNS name>": "<IPv6 address>", …}`
 /// so the app can connect at launch without a scan.
+///
+/// Unchecked, because `UserDefaults` is not marked `Sendable`. It is safe to use from any thread.
 struct SpeakerDirectory: @unchecked Sendable {
     private static let key = "speakers"
 
