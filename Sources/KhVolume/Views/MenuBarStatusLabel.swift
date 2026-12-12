@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MenuBarStatusLabel: View {
-    @Bindable var store: SpeakerStore
+    let store: SpeakerStore
 
     var body: some View {
         Group {

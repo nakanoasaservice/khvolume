@@ -8,7 +8,7 @@ struct VolumeHUDView: View {
     /// Clear space around the capsule. The glass draws its shadow there, and so does the window.
     static let margin: CGFloat = 16
 
-    @Bindable var store: SpeakerStore
+    let store: SpeakerStore
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
