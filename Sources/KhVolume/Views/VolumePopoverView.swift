@@ -13,7 +13,7 @@ struct VolumePopoverView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
     let store: SpeakerStore
-    @State private var focusedNavIndex: Int?
+    @State private var focusedItem: PopoverNavItem?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -34,11 +34,8 @@ struct VolumePopoverView: View {
             )
         }
         .onAppear {
-            focusedNavIndex = nil
+            focusedItem = nil
             store.preparePopover()
-        }
-        .onChange(of: navigableItems) { _, _ in
-            clampFocusedNavIndex()
         }
     }
 
@@ -53,10 +50,7 @@ struct VolumePopoverView: View {
     }
 
     private func isKeyboardFocused(_ item: PopoverNavItem) -> Bool {
-        guard let focusedNavIndex, navigableItems.indices.contains(focusedNavIndex) else {
-            return false
-        }
-        return navigableItems[focusedNavIndex] == item
+        focusedItem == item
     }
 
     private func isNavItemEnabled(_ item: PopoverNavItem) -> Bool {
@@ -68,31 +62,15 @@ struct VolumePopoverView: View {
         }
     }
 
+    /// To the next row that can be used, going round at either end.
     private func moveFocus(by delta: Int) {
-        let items = navigableItems
-        guard !items.isEmpty else { return }
-        var index: Int
-        if let focusedNavIndex {
-            index = focusedNavIndex
-        } else {
-            index = delta > 0 ? -1 : items.count
-        }
-        for _ in items.indices {
-            index = (index + delta + items.count) % items.count
-            if isNavItemEnabled(items[index]) {
-                focusedNavIndex = index
-                return
-            }
-        }
+        focusedItem = navigableItems.filter(isNavItemEnabled).cycled(from: focusedItem, by: delta)
     }
 
     private func activateFocusedItem() {
-        guard let focusedNavIndex, navigableItems.indices.contains(focusedNavIndex) else {
-            return
-        }
-        let item = navigableItems[focusedNavIndex]
-        guard isNavItemEnabled(item) else { return }
-        activate(item)
+        // The row can have gone since it was focused, with the interface it was for.
+        guard let focusedItem, navigableItems.contains(focusedItem), isNavItemEnabled(focusedItem) else { return }
+        activate(focusedItem)
     }
 
     /// The action behind each row, shared by clicks and the keyboard.
@@ -110,25 +88,6 @@ struct VolumePopoverView: View {
         case .quit:
             NSApplication.shared.terminate(nil)
         }
-    }
-
-    private func clampFocusedNavIndex() {
-        let items = navigableItems
-        guard let index = focusedNavIndex else { return }
-        guard !items.isEmpty else {
-            focusedNavIndex = nil
-            return
-        }
-        var clamped = min(index, items.count - 1)
-        if !isNavItemEnabled(items[clamped]) {
-            if let enabled = items.firstIndex(where: isNavItemEnabled) {
-                clamped = enabled
-            } else {
-                focusedNavIndex = nil
-                return
-            }
-        }
-        focusedNavIndex = clamped
     }
 
     // MARK: - Sections
@@ -178,20 +137,16 @@ struct VolumePopoverView: View {
                 .accessibilityLabel(store.isMuted ? "Unmute" : "Mute")
                 .font(.title3)
                 .padding(4)
-                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(PopoverHighlight.shape)
         }
         .buttonStyle(.plain)
         .disabled(store.isSearching)
-        .background {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(focusHighlightFill(.mute))
-        }
+        .background { focusHighlight(.mute) }
     }
 
     /// Keyboard-focus highlight for the icon buttons; the rows draw their own.
-    private func focusHighlightFill(_ item: PopoverNavItem) -> Color {
-        guard !store.isSearching, isKeyboardFocused(item) else { return .clear }
-        return Color(nsColor: .selectedContentBackgroundColor).opacity(0.85)
+    private func focusHighlight(_ item: PopoverNavItem) -> some View {
+        PopoverHighlight.shape.fill(PopoverHighlight.color(isOn: !store.isSearching && isKeyboardFocused(item)))
     }
 
     private var sliderControl: some View {
@@ -258,14 +213,11 @@ struct VolumePopoverView: View {
             Image(systemName: "arrow.clockwise")
                 .font(.subheadline.weight(.semibold))
                 .padding(3)
-                .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .contentShape(PopoverHighlight.shape)
         }
         .buttonStyle(.plain)
         .disabled(store.isSearching)
-        .background {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(focusHighlightFill(.reload))
-        }
+        .background { focusHighlight(.reload) }
         .help("Search for speakers again")
         .accessibilityLabel("Reload")
     }

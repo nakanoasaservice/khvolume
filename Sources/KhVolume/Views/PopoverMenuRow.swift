@@ -1,5 +1,15 @@
 import SwiftUI
 
+/// What the rows and the icon buttons of the popover share: the rounded shape a click lands on,
+/// and the colour behind the one that the pointer or the keyboard is on.
+enum PopoverHighlight {
+    static let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+
+    static func color(isOn: Bool) -> Color {
+        isOn ? Color(nsColor: .selectedContentBackgroundColor).opacity(0.85) : .clear
+    }
+}
+
 /// Menu row with macOS Sound-menu-style hover highlight.
 struct PopoverMenuRow: View {
     let title: String
@@ -26,23 +36,14 @@ struct PopoverMenuRow: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .contentShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(PopoverHighlight.shape)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .disabled(!isEnabled)
         .background {
-            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(highlightFill)
+            PopoverHighlight.shape.fill(PopoverHighlight.color(isOn: isEnabled && (isHovered || isKeyboardFocused)))
         }
         .onHover { isHovered = $0 }
-    }
-
-    private var highlightFill: Color {
-        guard isEnabled else { return .clear }
-        if isHovered || isKeyboardFocused {
-            return Color(nsColor: .selectedContentBackgroundColor).opacity(0.85)
-        }
-        return Color.clear
     }
 }

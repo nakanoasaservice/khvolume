@@ -44,12 +44,13 @@ final class PopoverKeyView: NSView {
     }
 
     override func keyDown(with event: NSEvent) {
-        switch event.keyCode {
-        case 126:
+        switch event.specialKey {
+        case .upArrow:
             onMoveUp?()
-        case 125:
+        case .downArrow:
             onMoveDown?()
-        case 36, 76:
+        // Return, and Enter on the number pad.
+        case .carriageReturn, .enter:
             onActivate?()
         default:
             super.keyDown(with: event)
