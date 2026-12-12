@@ -134,6 +134,21 @@ struct SSCSpeakerGroupTests {
         #expect(server.acceptedCount == 2)
     }
 
+    @Test("a link's requests run on its own queue, not on the threads all tasks share")
+    func linkRunsOnItsOwnQueue() async throws {
+        let server = try FakeSSCServer()
+        let link = SpeakerLink(speaker: Self.fake, interface: "lo0", port: server.port, timeout: 1)
+        let queue = OSAllocatedUnfairLock(initialState: "")
+
+        let reply = await link.send { node in
+            queue.withLock { $0 = String(cString: __dispatch_queue_get_label(nil)) }
+            return SSCMessage.outputQuery(node)
+        }
+
+        #expect(try reply.get().name == "Fake")
+        #expect(queue.withLock { $0 } == "com.khvolume.ssc.::1")
+    }
+
     @Test("changing the interface replaces existing connections")
     func interfaceChangeReconnects() async throws {
         let server = try FakeSSCServer()

@@ -4,9 +4,9 @@ import OSLog
 /// The long-lived SSC connection to one speaker.
 ///
 /// The connection opens on first use and is reused for later requests; a request that fails on a
-/// reused connection is retried once on a fresh one. Requests run on the link's own serial queue,
-/// so they never interleave and replies come back in the order the requests were made.
-final class SpeakerLink: @unchecked Sendable {
+/// reused connection is retried once on a fresh one. An actor, so requests never interleave and
+/// replies come back in the order the requests were made.
+actor SpeakerLink {
     struct Reply: Equatable, Sendable {
         /// The speaker's mDNS service name.
         let id: String
@@ -22,7 +22,7 @@ final class SpeakerLink: @unchecked Sendable {
 
     let speaker: Speaker
     private let socket: SSCSocket
-    private let queue: DispatchQueue
+    private let queue: DispatchSerialQueue
     /// Device name from SSC, asked once for the life of the link.
     private var name: String?
     /// Where the device keeps its own output, worked out once for the life of the link.
@@ -31,20 +31,26 @@ final class SpeakerLink: @unchecked Sendable {
     init(speaker: Speaker, interface: String, port: UInt16 = 45, timeout: TimeInterval = 3) {
         self.speaker = speaker
         socket = SSCSocket(address: speaker.address, interface: interface, port: port, timeout: timeout)
-        queue = DispatchQueue(label: "com.khvolume.ssc.\(speaker.address)")
+        queue = DispatchSerialQueue(label: "com.khvolume.ssc.\(speaker.address)")
     }
 
-    func send(_ message: @escaping Message) async -> Result<Reply, SpeakerError> {
-        await withCheckedContinuation { continuation in
-            queue.async {
-                continuation.resume(returning: Result { () throws(SpeakerError) in try self.sendNow(message) })
-            }
+    /// The link runs on a queue of its own, not on the threads all tasks share: a request waits
+    /// for the speaker's answer, for as long as the timeout lets it, and would hold one of them up.
+    nonisolated var unownedExecutor: UnownedSerialExecutor {
+        queue.asUnownedSerialExecutor()
+    }
+
+    func send(_ message: Message) -> Result<Reply, SpeakerError> {
+        do {
+            return .success(try sendNow(message))
+        } catch {
+            return .failure(error)
         }
     }
 
     /// Closes the connection; the next request reconnects.
     func close() {
-        queue.async { self.socket.close() }
+        socket.close()
     }
 
     private func sendNow(_ message: Message) throws(SpeakerError) -> Reply {
