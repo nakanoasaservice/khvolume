@@ -33,17 +33,18 @@ final class SpeakerStore {
     private var isRefreshing = false
 
     /// The default arguments are the real app's; tests pass their own (see `makeForTesting`).
-    /// `config` is loaded from `defaults` when it is not given.
+    /// `config` is loaded from `defaults` when it is not given, and the real speakers keep their
+    /// list there too.
     init(
         config: AppConfig? = nil,
-        speakers: any SpeakerGroup = SSCSpeakerGroup(),
+        speakers: (any SpeakerGroup)? = nil,
         listInterfaces: @escaping () -> [NetworkInterface] = NetworkInterfaceLister.list,
         defaults: UserDefaults = .standard,
         networkMonitor: (any NetworkPathMonitor)? = nil,
         networkRecoveryDelay: Duration = .milliseconds(500)
     ) {
         self.config = config ?? AppDefaults.loadConfig(from: defaults)
-        self.speakers = speakers
+        self.speakers = speakers ?? SSCSpeakerGroup(directory: SpeakerDirectory(defaults: defaults))
         self.listInterfaces = listInterfaces
         self.defaults = defaults
         self.networkMonitor = networkMonitor ?? SystemNetworkPathMonitor()
