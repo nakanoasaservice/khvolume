@@ -72,6 +72,9 @@ private func volumeKeyTapCallback(
 ) -> Unmanaged<CGEvent>? {
     guard let userInfo else { return Unmanaged.passUnretained(event) }
     let tap = Unmanaged<SystemVolumeKeyTap>.fromOpaque(userInfo).takeUnretainedValue()
+    // The tap's source is on the main run loop, so this is the main thread already and the event
+    // goes to no other.
+    nonisolated(unsafe) let event = event
     let isTaken = MainActor.assumeIsolated { tap.take(event, type: type) }
     // Returning nil is what keeps the event from the system.
     return isTaken ? nil : Unmanaged.passUnretained(event)

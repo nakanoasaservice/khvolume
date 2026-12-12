@@ -148,38 +148,30 @@ private struct SettingsWindowLifecycleView: NSViewRepresentable {
 
     final class LifecycleView: NSView {
         private weak var observedWindow: NSWindow?
-        private var closeObserver: NSObjectProtocol?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             observe(window)
         }
 
-        deinit {
-            removeCloseObserver()
-        }
-
+        /// Observes with a selector, so the notification center lets go of the view by itself
+        /// when the view goes away, and there is nothing to remove in `deinit`.
         private func observe(_ window: NSWindow?) {
             guard observedWindow !== window else { return }
-            removeCloseObserver()
+            let center = NotificationCenter.default
+            center.removeObserver(self, name: NSWindow.willCloseNotification, object: observedWindow)
             observedWindow = window
 
             guard let window else { return }
-            closeObserver = NotificationCenter.default.addObserver(
-                forName: NSWindow.willCloseNotification,
-                object: window,
-                queue: .main
-            ) { _ in
-                Task { @MainActor in
-                    SettingsWindowPresenter.settingsWindowDidClose()
-                }
-            }
+            center.addObserver(
+                self, selector: #selector(windowWillClose), name: NSWindow.willCloseNotification, object: window
+            )
         }
 
-        private func removeCloseObserver() {
-            if let closeObserver {
-                NotificationCenter.default.removeObserver(closeObserver)
-                self.closeObserver = nil
+        @objc
+        private func windowWillClose(_: Notification) {
+            Task { @MainActor in
+                SettingsWindowPresenter.settingsWindowDidClose()
             }
         }
     }
