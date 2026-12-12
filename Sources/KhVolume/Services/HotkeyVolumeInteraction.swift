@@ -46,6 +46,13 @@ final class HotkeyVolumeInteraction {
         stopRepeat()
     }
 
+    /// One step for one press of a keyboard volume key. The system repeats those presses while
+    /// the key is held, so nothing is kept running here: a key release that never arrives cannot
+    /// leave the level climbing.
+    func step(_ direction: Direction) {
+        applyStep(direction)
+    }
+
     private func applyStep(_ direction: Direction) {
         let step = store.config.levelStep
         switch direction {
