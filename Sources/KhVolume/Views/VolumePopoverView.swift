@@ -236,7 +236,7 @@ struct VolumePopoverView: View {
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 2) {
             PopoverMenuRow(
-                title: "Preferences…",
+                title: "Settings…",
                 isKeyboardFocused: isKeyboardFocused(.settings)
             ) {
                 activate(.settings)
