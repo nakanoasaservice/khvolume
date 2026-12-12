@@ -44,7 +44,7 @@ struct AppDefaultsTests {
         #expect(config.levelLimit == 70)
         #expect(config.levelStep == 3)
         #expect(config.allowsIncreaseWhileUnbalanced)
-        // Added later and optional, so the config above still decodes without it.
+        // Added later: the config above still decodes without it, and the keys stay the Mac's.
         #expect(config.volumeKeys == nil)
     }
 
@@ -61,5 +61,25 @@ struct AppDefaultsTests {
     @Test("missing config loads defaults")
     func missingConfig() {
         #expect(AppDefaults.loadConfig(from: .makeForTesting()) == AppConfig())
+    }
+
+    @Test("a new install starts with the volume keys taken, whatever the Mac plays through")
+    func newInstallTakesTheVolumeKeys() {
+        let defaults = UserDefaults.makeForTesting()
+
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == .anyOutput)
+        // Read back from what the first load stored.
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == .anyOutput)
+    }
+
+    /// Off is stored as no value at all, which must not bring the default back.
+    @Test("volume keys turned off stay off after a restart")
+    func volumeKeysOffIsKept() {
+        let defaults = UserDefaults.makeForTesting()
+        var config = AppDefaults.loadConfig(from: defaults)
+        config.volumeKeys = nil
+        AppDefaults.saveConfig(config, to: defaults)
+
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == nil)
     }
 }
