@@ -1,4 +1,5 @@
 import Foundation
+import OSLog
 
 /// The long-lived SSC connection to one speaker.
 ///
@@ -85,7 +86,7 @@ final class SpeakerLink: @unchecked Sendable {
             return try socket.request(message)
         } catch {
             // The popover only says "not responding"; the cause (timeout, no route…) goes to the log.
-            NSLog("SSC %@: %@", speaker.id, String(describing: error))
+            Logger.ssc.error("\(self.speaker.id, privacy: .public): \(String(describing: error), privacy: .public)")
             socket.close()
             throw .unreachable(speaker: name ?? speaker.address)
         }

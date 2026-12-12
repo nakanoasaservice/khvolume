@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OSLog
 import ServiceManagement
 
 /// Whether the app opens at login. The system (`SMAppService`) holds this state, so it is not
@@ -28,7 +29,7 @@ final class LoginItem {
             errorMessage = nil
         } catch {
             let message = Self.message(for: error)
-            NSLog("LoginItem error: \(message)")
+            Logger.loginItem.error("\(message, privacy: .public)")
             errorMessage = message
         }
         refresh()
