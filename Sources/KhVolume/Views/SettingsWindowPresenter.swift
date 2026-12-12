@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Brings the preferences window to the front (for MenuBarExtra).
+/// Brings the settings window to the front (for MenuBarExtra).
 @MainActor
 enum SettingsWindowPresenter {
     static func present(openSettings: OpenSettingsAction) {
