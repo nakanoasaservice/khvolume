@@ -12,7 +12,7 @@ private enum PopoverNavItem: Hashable {
 struct VolumePopoverView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
-    @Bindable var store: SpeakerStore
+    let store: SpeakerStore
     @State private var focusedNavIndex: Int?
 
     var body: some View {
