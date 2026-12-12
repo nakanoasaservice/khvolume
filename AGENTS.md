@@ -53,6 +53,15 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 - While not connected, volume and mute input reads the speakers instead of sending anything, because no level is known.
 - A scan (a 3 s Bonjour browse) runs only when the user picks an interface, presses the reload button, or no speakers are stored.
 
+## Volume keys
+
+- The keyboard's volume keys are not ordinary keys: they arrive as system-defined events (`NX_SYSDEFINED`, subtype 8), which a Carbon hotkey (KeyboardShortcuts) cannot register. Hence the event tap, and the Accessibility permission it needs.
+- The tap asks for system-defined events only, on purpose: a tap holds up every event it asks for when the app hangs or loses the permission, and this way that is never typing or the mouse.
+- **The level never repeats on a timer for these keys.** The system sends the key again while it is held, and each event is one step, so a key release that never arrives cannot leave the level climbing. (`HotkeyVolumeInteraction` does run a timer for the Carbon hotkeys, which deliver the release reliably.)
+- macOS ties the Accessibility permission to the code signature, and an ad-hoc signature is different for every build. So **each rebuild of the app needs the permission again**: System Settings still shows KH Volume as allowed, but the entry has to be removed and added (or `tccutil reset Accessibility com.khvolume.app`, then allow it once more). Check volume key behaviour on a real keyboard before changing the code again.
+- A USB audio device without a serial number has the USB port in its UID (`AppleUSBAudioEngine:SMSL:SMSL UAC1:1100000:1`), so the chosen device is also recognised by name.
+- Nothing in the tests presses a key: `SystemVolumeKeyTap` is only checked by hand. Without a person at the keyboard, `CGGetEventTapList` shows whether the tap is installed (the app's pid, mask `0x4000`), and `log show --last 5m --predicate 'subsystem == "com.khvolume.app"'` shows the status changes.
+
 ## Tests
 
 - Tests run inside the app as their host; `KhVolumeMain` starts an empty app when `XCTestConfigurationFilePath` is set. So **`UserDefaults.standard` in a test is the real app's settings**: use `UserDefaults.makeForTesting()` and `SpeakerStore.makeForTesting`.
