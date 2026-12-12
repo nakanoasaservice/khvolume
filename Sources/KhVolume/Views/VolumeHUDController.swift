@@ -64,8 +64,12 @@ final class VolumeHUDController {
             return panel
         }
 
+        let hostingView = NSHostingView(rootView: VolumeHUDView(store: store))
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+
+        // As large as the view asks for: the capsule and the clear space around it.
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 340, height: 96),
+            contentRect: NSRect(origin: .zero, size: hostingView.fittingSize),
             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
             backing: .buffered,
             defer: true
@@ -84,8 +88,6 @@ final class VolumeHUDController {
         panel.isMovableByWindowBackground = false
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
 
-        let hostingView = NSHostingView(rootView: VolumeHUDView(store: store))
-        hostingView.translatesAutoresizingMaskIntoConstraints = false
         panel.contentView = hostingView
         self.panel = panel
         return panel
