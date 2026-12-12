@@ -72,7 +72,6 @@ final class VolumeKeys {
 
     func select(_ scope: VolumeKeysScope?) {
         store.config.volumeKeys = scope
-        store.saveConfig()
         update()
         askForTrustIfNeeded()
     }
