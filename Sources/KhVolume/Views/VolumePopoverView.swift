@@ -100,9 +100,10 @@ struct VolumePopoverView: View {
 
     private var volumeSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Sound")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            // The popover's title, as "Sound" is in the system's Sound menu: the one heading that
+            // is not grey.
+            Text("Speakers")
+                .font(.headline)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, 8)
 
