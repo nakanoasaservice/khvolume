@@ -10,6 +10,7 @@ final class FakeSSCServer: @unchecked Sendable {
     private var clients: [Int32] = []
     private var _accepted = 0
     private var _requests: [String] = []
+    private var isStopped = false
     private let reply: @Sendable (String) -> String
 
     init(reply: @escaping @Sendable (String) -> String = FakeSSCServer.defaultReply) throws {
@@ -71,7 +72,13 @@ final class FakeSSCServer: @unchecked Sendable {
         }
     }
 
+    /// Once only: `deinit` stops it again, and by then the listener's number may be another socket's.
     func stop() {
+        let wasStopped = lock.withLock {
+            defer { isStopped = true }
+            return isStopped
+        }
+        guard !wasStopped else { return }
         shutdown(listener, SHUT_RDWR)
         close(listener)
         dropClients()
