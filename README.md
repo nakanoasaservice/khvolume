@@ -39,7 +39,7 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 
 ## Volume keys
 
-With **Settings → Volume keys → Control the speakers with the volume keys** on, the keyboard's volume up, volume down and mute keys set the speakers' level, one **volume step** per press, while macOS does not react to them. A new install starts with it on and set to **Any device**; an install updated from 1.2.1 or earlier starts with it off. **While sound output is** says when the keys are the speakers':
+With **Settings → Volume keys → Control the speakers with the volume keys** on, the keyboard's volume up, volume down and mute keys set the speakers' level, one **volume step** per press, while macOS does not react to them. A new install starts with it on and set to **Any device**. **While sound output is** says when the keys are the speakers':
 
 - **Any device**: always. Use this when the sound reaches the speakers from somewhere else than the Mac's output, or when you never want the keys to change the Mac's volume.
 - **A device** (your audio interface or DAC): only while the Mac plays sound through it. While the Mac plays through anything else (its own speakers, headphones, a display), the keys control the Mac's volume as usual. Switching the output in Control Center is all it takes.
