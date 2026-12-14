@@ -13,7 +13,8 @@ final class FakeSSCServer: @unchecked Sendable {
     private var isStopped = false
     private let reply: @Sendable (String) -> String
 
-    init(reply: @escaping @Sendable (String) -> String = FakeSSCServer.defaultReply) throws {
+    /// `port` 0 takes a free one; a given port is for standing in again for a server that was stopped.
+    init(port: UInt16 = 0, reply: @escaping @Sendable (String) -> String = FakeSSCServer.defaultReply) throws {
         self.reply = reply
         let listener = socket(AF_INET6, SOCK_STREAM, 0)
         guard listener >= 0 else { throw POSIXError(.EIO) }
@@ -23,7 +24,7 @@ final class FakeSSCServer: @unchecked Sendable {
         addr.sin6_len = UInt8(MemoryLayout<sockaddr_in6>.size)
         addr.sin6_family = sa_family_t(AF_INET6)
         addr.sin6_addr = in6addr_loopback
-        addr.sin6_port = 0
+        addr.sin6_port = port.bigEndian
         let bound = withUnsafePointer(to: &addr) { pointer in
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { address in
                 bind(listener, address, socklen_t(MemoryLayout<sockaddr_in6>.size))
@@ -35,7 +36,7 @@ final class FakeSSCServer: @unchecked Sendable {
             pointer.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(listener, $0, &length) }
         }
         self.listener = listener
-        port = UInt16(bigEndian: addr.sin6_port)
+        self.port = UInt16(bigEndian: addr.sin6_port)
         Thread.detachNewThread { [self] in acceptLoop() }
     }
 

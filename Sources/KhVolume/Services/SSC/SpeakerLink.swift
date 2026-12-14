@@ -27,6 +27,8 @@ actor SpeakerLink {
     private var name: String?
     /// Where the device keeps its own output, worked out once for the life of the link.
     private var node: SSCMessage.OutputNode?
+    /// Why the speaker does not answer, as last written to the log; nil while it answers.
+    private var loggedFailure: String?
 
     init(speaker: Speaker, interface: String, port: UInt16 = 45, timeout: TimeInterval = 3) {
         self.speaker = speaker
@@ -83,18 +85,34 @@ actor SpeakerLink {
     }
 
     private func exchange(_ message: String) throws(SpeakerError) -> String {
-        if socket.isOpen, let reply = try? socket.request(message) {
-            return reply
-        }
-        // Not connected yet, or the reused connection went stale (speaker rebooted, cable replugged…).
         do {
-            try socket.open()
-            return try socket.request(message)
+            let reply = try request(message)
+            if loggedFailure != nil {
+                loggedFailure = nil
+                Logger.ssc.notice("\(self.speaker.id, privacy: .public): answers again")
+            }
+            return reply
         } catch {
             // The popover only says "not responding"; the cause (timeout, no route…) goes to the log.
-            Logger.ssc.error("\(self.speaker.id, privacy: .public): \(String(describing: error), privacy: .public)")
+            // Once, until the speaker answers again or the cause changes: every request made
+            // meanwhile fails the same way, and a slider being dragged makes one for each frame.
+            let failure = String(describing: error)
+            if failure != loggedFailure {
+                loggedFailure = failure
+                Logger.ssc.error("\(self.speaker.id, privacy: .public): \(failure, privacy: .public)")
+            }
             socket.close()
             throw .unreachable(speaker: name ?? speaker.address)
         }
+    }
+
+    /// Over the open connection, or over a fresh one when there is none or it went stale (speaker
+    /// rebooted, cable replugged…).
+    private func request(_ message: String) throws(SSCSocket.Failure) -> String {
+        if socket.isOpen, let reply = try? socket.request(message) {
+            return reply
+        }
+        try socket.open()
+        return try socket.request(message)
     }
 }

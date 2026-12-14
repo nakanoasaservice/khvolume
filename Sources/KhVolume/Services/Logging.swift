@@ -11,7 +11,7 @@ extension Logger {
 
     /// Who has the keyboard's volume keys, each time that changes.
     static let volumeKeys = Logger(subsystem: subsystem, category: "VolumeKeys")
-    /// Why a speaker did not answer.
+    /// Why a speaker stopped answering, and when it answered again.
     static let ssc = Logger(subsystem: subsystem, category: "SSC")
     /// Each change of the port the speakers are on.
     static let network = Logger(subsystem: subsystem, category: "Network")
