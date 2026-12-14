@@ -32,19 +32,20 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 - Mute toggle functionality
 - Network interface picker (supports USB Ethernet adapters, built-in LAN, etc.)
 - Per-app volume cap (“volume limit”) and customizable step sizes (1 / 3 / 6 dB)
-- The keyboard's volume keys, always or only while the Mac plays through a chosen output device, switched on and off from the menu bar
+- The keyboard's volume keys, always or only while the Mac plays through a chosen output device, switched from the menu bar
 - Global keyboard shortcuts of your own choice (none until you record them in Settings)
 - Open at Login support (requires a signed app in `/Applications`)
 - Left/right level mismatch warning for stereo pairs
 
 ## Volume keys
 
-With **Settings → Volume keys → Control the speakers with the volume keys** on, the keyboard's volume up, volume down and mute keys set the speakers' level, one **volume step** per press, while macOS does not react to them. A new install starts with it on and set to **Any device**. **While sound output is** says when the keys are the speakers':
+The keyboard's volume up, volume down and mute keys can set the speakers' level, one **volume step** per press, while macOS does not react to them. **Volume Keys Control** in the menu bar popover, and **Settings → Volume keys**, say who the keys belong to:
 
-- **Any device**: always. Use this when the sound reaches the speakers from somewhere else than the Mac's output, or when you never want the keys to change the Mac's volume.
-- **A device** (your audio interface or DAC): only while the Mac plays sound through it. While the Mac plays through anything else (its own speakers, headphones, a display), the keys control the Mac's volume as usual. Switching the output in Control Center is all it takes.
+- **Speakers**: always the speakers. Use this when the sound reaches the speakers from somewhere else than the Mac's output, or when you never want the keys to change the Mac's volume. A new install starts with this.
+- **Speakers While Output Is** a device (your audio interface or DAC): the speakers only while the Mac plays sound through it. While the Mac plays through anything else (its own speakers, headphones, a display), the keys control the Mac's volume as usual. Switching the output in Control Center is all it takes.
+- **Mac**: the keys are left to the Mac.
 
-**Use Volume Keys** in the menu bar popover switches the same setting on and off. The device you chose is kept while it is off.
+Choose the device once under **Settings → Volume keys → Sound output device**. It is kept in the other two modes, so going back to it is one click in the popover.
 
 Things to know:
 
