@@ -32,7 +32,7 @@ A **KH 750 DSP** subwoofer on the network gets the same level and mute as the mo
 - Mute toggle functionality
 - Network interface picker (supports USB Ethernet adapters, built-in LAN, etc.)
 - Per-app volume cap (“volume limit”) and customizable step sizes (1 / 3 / 6 dB)
-- The keyboard's volume keys, always or only while the Mac plays through a chosen output device
+- The keyboard's volume keys, always or only while the Mac plays through a chosen output device, switched on and off from the menu bar
 - Global keyboard shortcuts of your own choice (none until you record them in Settings)
 - Open at Login support (requires a signed app in `/Applications`)
 - Left/right level mismatch warning for stereo pairs
@@ -43,6 +43,8 @@ With **Settings → Volume keys → Control the speakers with the volume keys** 
 
 - **Any device**: always. Use this when the sound reaches the speakers from somewhere else than the Mac's output, or when you never want the keys to change the Mac's volume.
 - **A device** (your audio interface or DAC): only while the Mac plays sound through it. While the Mac plays through anything else (its own speakers, headphones, a display), the keys control the Mac's volume as usual. Switching the output in Control Center is all it takes.
+
+**Use Volume Keys** in the menu bar popover switches the same setting on and off. The device you chose is kept while it is off.
 
 Things to know:
 
