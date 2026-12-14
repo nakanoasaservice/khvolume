@@ -28,7 +28,7 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 ## Running the app
 
 - The debug build has the installed app's bundle id, so both would register the same hotkeys and share settings. Quit the installed one first.
-- Settings are in UserDefaults: `defaults read com.khvolume.app`. There is no migration: a stored `config` that does not decode is replaced with the defaults at launch.
+- Settings are in UserDefaults: `defaults read com.khvolume.app`.
 - Logs: `log show --last 5m --predicate 'subsystem == "com.khvolume.app"'`. Log through the loggers in `Services/Logging.swift`.
 - A speaker accepts 4 TCP connections and ignores a 5th without an error.
 - KH 750 support is untested on hardware.
