@@ -16,14 +16,14 @@ extension SpeakerStore {
         outputs: [SpeakerOutput] = [.stub()],
         listInterfaces: @escaping () -> [NetworkInterface] = { [] },
         defaults: UserDefaults = .makeForTesting(),
-        networkMonitor: MockNetworkPathMonitor? = nil
+        networkMonitor: MockNetworkInterfaceMonitor? = nil
     ) -> SpeakerStore {
         let store = SpeakerStore(
             config: config,
             speakers: speakers ?? MockSpeakerGroup(),
             listInterfaces: listInterfaces,
             defaults: defaults,
-            networkMonitor: networkMonitor ?? MockNetworkPathMonitor(),
+            networkMonitor: networkMonitor ?? MockNetworkInterfaceMonitor(),
             networkRecoveryDelay: .zero
         )
         store.outputs = outputs

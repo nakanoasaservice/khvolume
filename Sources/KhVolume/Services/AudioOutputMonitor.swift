@@ -1,7 +1,7 @@
 import CoreAudio
 import Foundation
 
-/// What the Mac plays sound through. Abstracted, like `NetworkPathMonitor`, so tests can stand
+/// What the Mac plays sound through. Abstracted, like `NetworkInterfaceMonitor`, so tests can stand
 /// in for Core Audio.
 @MainActor
 protocol AudioOutputMonitor: AnyObject {

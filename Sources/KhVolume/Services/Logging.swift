@@ -13,6 +13,8 @@ extension Logger {
     static let volumeKeys = Logger(subsystem: subsystem, category: "VolumeKeys")
     /// Why a speaker did not answer.
     static let ssc = Logger(subsystem: subsystem, category: "SSC")
+    /// Each change of the port the speakers are on.
+    static let network = Logger(subsystem: subsystem, category: "Network")
     /// Why the login item could not be switched.
     static let loginItem = Logger(subsystem: subsystem, category: "LoginItem")
 }
