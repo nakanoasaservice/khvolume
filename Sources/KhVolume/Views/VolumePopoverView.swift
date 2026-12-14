@@ -5,7 +5,7 @@ private enum PopoverNavItem: Hashable {
     case mute
     case reload
     case interface(String)
-    case volumeKeys
+    case volumeKeys(VolumeKeysMode)
     case settings
     case quit
 }
@@ -22,6 +22,8 @@ struct VolumePopoverView: View {
             volumeSection
             Divider()
             networkSection
+            Divider()
+            volumeKeysSection
             Divider()
             actionsSection
         }
@@ -46,7 +48,8 @@ struct VolumePopoverView: View {
     private var navigableItems: [PopoverNavItem] {
         var items: [PopoverNavItem] = [.mute, .reload]
         items += activeInterfaces.map { .interface($0.name) }
-        items += [.volumeKeys, .settings, .quit]
+        items += volumeKeysModes.map { .volumeKeys($0) }
+        items += [.settings, .quit]
         return items
     }
 
@@ -83,8 +86,8 @@ struct VolumePopoverView: View {
             Task { await store.reload() }
         case .interface(let name):
             Task { await store.selectInterface(name) }
-        case .volumeKeys:
-            volumeKeys.setOn(!volumeKeys.isOn)
+        case .volumeKeys(let mode):
+            volumeKeys.select(mode)
         case .settings:
             dismiss()
             SettingsWindowPresenter.present(openSettings: openSettings)
@@ -236,16 +239,42 @@ struct VolumePopoverView: View {
         return interface.label
     }
 
+    private var volumeKeysSection: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Volume Keys Control")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 8)
+                .padding(.bottom, 4)
+
+            ForEach(volumeKeysModes, id: \.self) { mode in
+                PopoverMenuRow(
+                    title: volumeKeysRowTitle(mode),
+                    isSelected: volumeKeys.mode == mode,
+                    isKeyboardFocused: isKeyboardFocused(.volumeKeys(mode))
+                ) {
+                    activate(.volumeKeys(mode))
+                }
+            }
+        }
+    }
+
+    /// The row for a device is there once one was chosen, which the settings are for.
+    private var volumeKeysModes: [VolumeKeysMode] {
+        volumeKeys.device == nil ? [.speakers, .mac] : [.speakers, .speakersOnDevice, .mac]
+    }
+
+    private func volumeKeysRowTitle(_ mode: VolumeKeysMode) -> String {
+        switch mode {
+        case .speakers: "Speakers"
+        case .speakersOnDevice: "Speakers While Output Is \(volumeKeys.device?.name ?? "")"
+        case .mac: "Mac"
+        }
+    }
+
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 2) {
-            PopoverMenuRow(
-                title: "Use Volume Keys",
-                isSelected: volumeKeys.isOn,
-                isKeyboardFocused: isKeyboardFocused(.volumeKeys)
-            ) {
-                activate(.volumeKeys)
-            }
-
             PopoverMenuRow(
                 title: "Settings…",
                 isKeyboardFocused: isKeyboardFocused(.settings)

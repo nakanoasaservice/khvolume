@@ -10,7 +10,7 @@ import OSLog
 @MainActor
 final class VolumeKeys {
     enum Status: Equatable {
-        /// The setting is off, so the keys are always the Mac's.
+        /// The keys were given to the Mac in the settings.
         case off
         /// The system lets the app take the keys only once the user allows it under Accessibility.
         case needsPermission
@@ -51,18 +51,16 @@ final class VolumeKeys {
         self.permissionPollInterval = permissionPollInterval
     }
 
-    /// Whether the setting is on. Off leaves the keys to the Mac.
-    var isOn: Bool {
-        store.config.volumeKeys.isOn
+    /// Who the keys belong to, as chosen in the settings.
+    var mode: VolumeKeysMode {
+        store.config.volumeKeys.mode
     }
 
-    /// What the Mac has to play through, as chosen in the settings; the choice is kept while the
-    /// keys are off. A chosen device is given as it is connected now or, while it is unplugged, as
-    /// it was when chosen.
-    var scope: VolumeKeysScope {
-        let chosen = store.config.volumeKeys.scope
-        guard case .output(let device) = chosen else { return chosen }
-        return .output(device: outputDevices.first(where: device.isSameDevice) ?? device)
+    /// The device chosen for `.speakersOnDevice`, in whichever mode. It is given as it is
+    /// connected now or, while it is unplugged, as it was when chosen.
+    var device: AudioOutputDevice? {
+        guard let device = store.config.volumeKeys.device else { return nil }
+        return outputDevices.first(where: device.isSameDevice) ?? device
     }
 
     /// The app calls this once at launch.
@@ -74,16 +72,20 @@ final class VolumeKeys {
         askForTrustIfNeeded()
     }
 
-    /// Turns the setting on or off. What was chosen is kept while it is off.
-    func setOn(_ isOn: Bool) {
-        store.config.volumeKeys.isOn = isOn
+    /// Chooses who the keys belong to. The device stays as it is; when none was ever chosen,
+    /// `.speakersOnDevice` starts with the one the Mac plays through now.
+    func select(_ mode: VolumeKeysMode) {
+        var setting = store.config.volumeKeys
+        setting.mode = mode
+        if mode == .speakersOnDevice, setting.device == nil { setting.device = outputs.currentOutputs().first }
+        store.config.volumeKeys = setting
         update()
         askForTrustIfNeeded()
     }
 
-    /// Chooses what the Mac has to play through. While the keys are off, this takes nothing.
-    func select(_ scope: VolumeKeysScope) {
-        store.config.volumeKeys.scope = scope
+    /// Chooses the device for `.speakersOnDevice`. In the other modes it is only kept.
+    func select(_ device: AudioOutputDevice) {
+        store.config.volumeKeys.device = device
         update()
         askForTrustIfNeeded()
     }
@@ -115,12 +117,15 @@ final class VolumeKeys {
     /// Why the keys are the Mac's, or nil when they are to be taken.
     private func statusWithoutKeys() -> Status? {
         let setting = store.config.volumeKeys
-        guard setting.isOn else { return .off }
+        guard setting.mode != .mac else { return .off }
         guard isTrusted() else { return .needsPermission }
-        if case .output(let device) = setting.scope, !outputs.currentOutputs().contains(where: device.isSameDevice) {
-            return .standby
-        }
+        if setting.mode == .speakersOnDevice, !isPlaying(through: setting.device) { return .standby }
         return nil
+    }
+
+    private func isPlaying(through device: AudioOutputDevice?) -> Bool {
+        guard let device else { return false }
+        return outputs.currentOutputs().contains(where: device.isSameDevice)
     }
 
     /// Only when the user turns the feature on or the app starts with it on, never from the poll.
