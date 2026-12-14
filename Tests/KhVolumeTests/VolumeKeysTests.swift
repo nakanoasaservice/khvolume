@@ -160,12 +160,12 @@ struct VolumeKeysTests {
     }
 
     @Test("turning the setting on saves it and asks for the permission; turning it off gives the keys back")
-    func select() {
+    func onAndOff() {
         let fixture = Fixture(scope: nil)
         fixture.keys.start()
 
         fixture.permission.isGiven = false
-        fixture.keys.select(.anyOutput)
+        fixture.keys.setOn(true)
         #expect(fixture.keys.status == .needsPermission)
         #expect(fixture.permission.askCount == 1)
         #expect(AppDefaults.loadConfig(from: fixture.defaults).volumeKeys == .anyOutput)
@@ -174,10 +174,59 @@ struct VolumeKeysTests {
         fixture.keys.update()
         #expect(fixture.tap.isInstalled)
 
-        fixture.keys.select(nil)
+        fixture.keys.setOn(false)
         #expect(fixture.keys.status == .off)
         #expect(!fixture.tap.isInstalled)
         #expect(AppDefaults.loadConfig(from: fixture.defaults).volumeKeys == nil)
+    }
+
+    @Test("turned off and on again, the keys are for the device that was chosen")
+    func offKeepsTheChoice() {
+        let fixture = Fixture(scope: Self.interfaceOnly)
+        fixture.keys.start()
+
+        fixture.keys.setOn(false)
+
+        #expect(!fixture.keys.isOn)
+        #expect(fixture.keys.scope == Self.interfaceOnly)
+        // Off is still stored as no value, which is what a version before this one reads as off.
+        let stored = AppDefaults.loadConfig(from: fixture.defaults)
+        #expect(stored.volumeKeys == nil)
+        #expect(stored.volumeKeysWhileOff == Self.interfaceOnly)
+
+        fixture.keys.setOn(true)
+
+        #expect(fixture.keys.status == .active)
+        #expect(AppDefaults.loadConfig(from: fixture.defaults).volumeKeys == Self.interfaceOnly)
+    }
+
+    @Test("a device chosen while the keys are off is kept for later, and takes nothing now")
+    func chosenWhileOff() {
+        let fixture = Fixture(scope: nil)
+        fixture.keys.start()
+
+        fixture.keys.select(Self.interfaceOnly)
+
+        #expect(fixture.keys.status == .off)
+        #expect(!fixture.tap.isInstalled)
+        #expect(fixture.permission.askCount == 0)
+        #expect(fixture.keys.scope == Self.interfaceOnly)
+
+        fixture.keys.setOn(true)
+
+        #expect(fixture.keys.status == .active)
+        #expect(AppDefaults.loadConfig(from: fixture.defaults).volumeKeys == Self.interfaceOnly)
+    }
+
+    @Test("keys that were never on start with any output")
+    func firstTimeOn() {
+        let fixture = Fixture(scope: nil)
+        fixture.keys.start()
+        #expect(fixture.keys.scope == .anyOutput)
+
+        fixture.keys.setOn(true)
+
+        #expect(AppDefaults.loadConfig(from: fixture.defaults).volumeKeys == .anyOutput)
     }
 
     @Test("narrowing the setting to a device the Mac is not playing through gives the keys back")

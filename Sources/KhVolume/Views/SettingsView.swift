@@ -40,19 +40,18 @@ struct SettingsView: View {
 
             Section("Volume keys") {
                 Toggle("Control the speakers with the volume keys", isOn: Binding(
-                    get: { volumeKeys.scope != nil },
-                    set: { volumeKeys.select($0 ? .anyOutput : nil) }
+                    get: { volumeKeys.isOn },
+                    set: { volumeKeys.setOn($0) }
                 ))
-                if let scope = volumeKeys.scope {
-                    Picker("While sound output is", selection: Binding(
-                        get: { scope },
-                        set: { volumeKeys.select($0) }
-                    )) {
-                        Text("Any device").tag(VolumeKeysScope.anyOutput)
-                        Divider()
-                        ForEach(volumeKeyDevices) { device in
-                            Text(volumeKeyDeviceLabel(device)).tag(VolumeKeysScope.output(device: device))
-                        }
+                // Shown while the keys are off too: the choice is kept for when they are on again.
+                Picker("While sound output is", selection: Binding(
+                    get: { volumeKeys.scope },
+                    set: { volumeKeys.select($0) }
+                )) {
+                    Text("Any device").tag(VolumeKeysScope.anyOutput)
+                    Divider()
+                    ForEach(volumeKeyDevices) { device in
+                        Text(volumeKeyDeviceLabel(device)).tag(VolumeKeysScope.output(device: device))
                     }
                 }
                 volumeKeysNote

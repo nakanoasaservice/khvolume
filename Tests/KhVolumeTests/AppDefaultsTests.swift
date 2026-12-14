@@ -84,6 +84,24 @@ struct AppDefaultsTests {
         #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == nil)
     }
 
+    @Test("a config stored by 1.4.2, with the volume keys on a device, still loads")
+    func storedBeforeTheChoiceWasKept() {
+        let defaults = UserDefaults.makeForTesting()
+        defaults.set(
+            [
+                "interface": "en15", "maxVolumeLimit": 70.0, "volumeStep": 1.0, "allowForceOnMismatch": false,
+                "volumeKeys": ["output": ["device": ["uid": "usb:port1", "name": "Interface"]]],
+            ],
+            forKey: "config"
+        )
+
+        let config = AppDefaults.loadConfig(from: defaults)
+
+        #expect(config.networkInterface == "en15")
+        #expect(config.volumeKeys == .output(device: AudioOutputDevice(uid: "usb:port1", name: "Interface")))
+        #expect(config.volumeKeysWhileOff == nil)
+    }
+
     /// Nothing that changes a setting saves it: the store does.
     @Test("a setting changed in the store is stored at once")
     @MainActor

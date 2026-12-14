@@ -51,11 +51,18 @@ final class VolumeKeys {
         self.permissionPollInterval = permissionPollInterval
     }
 
-    /// The setting; nil when the keys are left to the Mac. A chosen device is given as it is
-    /// connected now or, while it is unplugged, as it was when chosen.
-    var scope: VolumeKeysScope? {
-        guard case .output(let chosen) = store.config.volumeKeys else { return store.config.volumeKeys }
-        return .output(device: outputDevices.first(where: chosen.isSameDevice) ?? chosen)
+    /// Whether the setting is on. Off leaves the keys to the Mac.
+    var isOn: Bool {
+        store.config.volumeKeys != nil
+    }
+
+    /// What the Mac has to play through, as chosen in the settings; the choice is kept while the
+    /// keys are off. A chosen device is given as it is connected now or, while it is unplugged, as
+    /// it was when chosen.
+    var scope: VolumeKeysScope {
+        let chosen = store.config.volumeKeys ?? store.config.volumeKeysWhileOff ?? .anyOutput
+        guard case .output(let device) = chosen else { return chosen }
+        return .output(device: outputDevices.first(where: device.isSameDevice) ?? device)
     }
 
     /// The app calls this once at launch.
@@ -67,8 +74,30 @@ final class VolumeKeys {
         askForTrustIfNeeded()
     }
 
-    func select(_ scope: VolumeKeysScope?) {
-        store.config.volumeKeys = scope
+    /// Turns the setting on or off. Off keeps what was chosen, and on goes back to it.
+    func setOn(_ isOn: Bool) {
+        guard isOn != self.isOn else { return }
+        var config = store.config
+        if isOn {
+            config.volumeKeys = config.volumeKeysWhileOff ?? .anyOutput
+            config.volumeKeysWhileOff = nil
+        } else {
+            config.volumeKeysWhileOff = config.volumeKeys
+            config.volumeKeys = nil
+        }
+        store.config = config
+        update()
+        askForTrustIfNeeded()
+    }
+
+    /// Chooses what the Mac has to play through. While the keys are off, that is only what they
+    /// go back to.
+    func select(_ scope: VolumeKeysScope) {
+        if isOn {
+            store.config.volumeKeys = scope
+        } else {
+            store.config.volumeKeysWhileOff = scope
+        }
         update()
         askForTrustIfNeeded()
     }
