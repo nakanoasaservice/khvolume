@@ -35,7 +35,7 @@ struct KhVolumeApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            VolumePopoverView(store: store)
+            VolumePopoverView(store: store, volumeKeys: volumeKeys)
         } label: {
             MenuBarStatusLabel(store: store)
         }

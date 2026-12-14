@@ -5,6 +5,7 @@ private enum PopoverNavItem: Hashable {
     case mute
     case reload
     case interface(String)
+    case volumeKeys
     case settings
     case quit
 }
@@ -13,6 +14,7 @@ struct VolumePopoverView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openSettings) private var openSettings
     let store: SpeakerStore
+    let volumeKeys: VolumeKeys
     @State private var focusedItem: PopoverNavItem?
 
     var body: some View {
@@ -44,8 +46,7 @@ struct VolumePopoverView: View {
     private var navigableItems: [PopoverNavItem] {
         var items: [PopoverNavItem] = [.mute, .reload]
         items += activeInterfaces.map { .interface($0.name) }
-        items.append(.settings)
-        items.append(.quit)
+        items += [.volumeKeys, .settings, .quit]
         return items
     }
 
@@ -57,7 +58,7 @@ struct VolumePopoverView: View {
         switch item {
         case .mute, .reload, .interface:
             return !store.isSearching
-        case .settings, .quit:
+        case .volumeKeys, .settings, .quit:
             return true
         }
     }
@@ -82,6 +83,8 @@ struct VolumePopoverView: View {
             Task { await store.reload() }
         case .interface(let name):
             Task { await store.selectInterface(name) }
+        case .volumeKeys:
+            volumeKeys.setOn(!volumeKeys.isOn)
         case .settings:
             dismiss()
             SettingsWindowPresenter.present(openSettings: openSettings)
@@ -235,6 +238,14 @@ struct VolumePopoverView: View {
 
     private var actionsSection: some View {
         VStack(alignment: .leading, spacing: 2) {
+            PopoverMenuRow(
+                title: "Use Volume Keys",
+                isSelected: volumeKeys.isOn,
+                isKeyboardFocused: isKeyboardFocused(.volumeKeys)
+            ) {
+                activate(.volumeKeys)
+            }
+
             PopoverMenuRow(
                 title: "Settings…",
                 isKeyboardFocused: isKeyboardFocused(.settings)
