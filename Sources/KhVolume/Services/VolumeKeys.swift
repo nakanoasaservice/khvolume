@@ -53,14 +53,14 @@ final class VolumeKeys {
 
     /// Whether the setting is on. Off leaves the keys to the Mac.
     var isOn: Bool {
-        store.config.volumeKeys != nil
+        store.config.volumeKeys.isOn
     }
 
     /// What the Mac has to play through, as chosen in the settings; the choice is kept while the
     /// keys are off. A chosen device is given as it is connected now or, while it is unplugged, as
     /// it was when chosen.
     var scope: VolumeKeysScope {
-        let chosen = store.config.volumeKeys ?? store.config.volumeKeysWhileOff ?? .anyOutput
+        let chosen = store.config.volumeKeys.scope
         guard case .output(let device) = chosen else { return chosen }
         return .output(device: outputDevices.first(where: device.isSameDevice) ?? device)
     }
@@ -74,30 +74,16 @@ final class VolumeKeys {
         askForTrustIfNeeded()
     }
 
-    /// Turns the setting on or off. Off keeps what was chosen, and on goes back to it.
+    /// Turns the setting on or off. What was chosen is kept while it is off.
     func setOn(_ isOn: Bool) {
-        guard isOn != self.isOn else { return }
-        var config = store.config
-        if isOn {
-            config.volumeKeys = config.volumeKeysWhileOff ?? .anyOutput
-            config.volumeKeysWhileOff = nil
-        } else {
-            config.volumeKeysWhileOff = config.volumeKeys
-            config.volumeKeys = nil
-        }
-        store.config = config
+        store.config.volumeKeys.isOn = isOn
         update()
         askForTrustIfNeeded()
     }
 
-    /// Chooses what the Mac has to play through. While the keys are off, that is only what they
-    /// go back to.
+    /// Chooses what the Mac has to play through. While the keys are off, this takes nothing.
     func select(_ scope: VolumeKeysScope) {
-        if isOn {
-            store.config.volumeKeys = scope
-        } else {
-            store.config.volumeKeysWhileOff = scope
-        }
+        store.config.volumeKeys.scope = scope
         update()
         askForTrustIfNeeded()
     }
@@ -128,9 +114,10 @@ final class VolumeKeys {
 
     /// Why the keys are the Mac's, or nil when they are to be taken.
     private func statusWithoutKeys() -> Status? {
-        guard let scope = store.config.volumeKeys else { return .off }
+        let setting = store.config.volumeKeys
+        guard setting.isOn else { return .off }
         guard isTrusted() else { return .needsPermission }
-        if case .output(let device) = scope, !outputs.currentOutputs().contains(where: device.isSameDevice) {
+        if case .output(let device) = setting.scope, !outputs.currentOutputs().contains(where: device.isSameDevice) {
             return .standby
         }
         return nil

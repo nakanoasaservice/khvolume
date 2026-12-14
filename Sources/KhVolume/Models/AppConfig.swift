@@ -1,36 +1,59 @@
 import Foundation
 
-/// The user's settings. The keys are the names the settings were first stored under, so that a
-/// stored config still decodes after a property is renamed.
+/// The user's settings, stored under the names they have here.
 struct AppConfig: Codable, Equatable {
     var networkInterface: String?
     /// The highest level the user lets the app set.
     var levelLimit: Double = SpeakerOutput.levelRange.upperBound
     /// How far one hotkey press moves the level.
     var levelStep: Double = 1
-    var allowsIncreaseWhileUnbalanced: Bool = false
-    /// When the keyboard's volume keys set the speakers' level instead of the Mac's volume; nil
-    /// leaves the keys to the Mac.
-    ///
-    /// A new config starts with the keys taken. Nil is stored as no value at all, which is also
-    /// what a config from before this setting has: so an update from such a version leaves the
-    /// keys to the Mac, and that config still decodes.
-    var volumeKeys: VolumeKeysScope? = .anyOutput
-    /// What `volumeKeys` was when the keys were turned off, and what it goes back to when they are
-    /// turned on again. Nil while they are on, and in a config that never had them off.
-    var volumeKeysWhileOff: VolumeKeysScope?
-
-    enum CodingKeys: String, CodingKey {
-        case networkInterface = "interface"
-        case levelLimit = "maxVolumeLimit"
-        case levelStep = "volumeStep"
-        case allowsIncreaseWhileUnbalanced = "allowForceOnMismatch"
-        case volumeKeys
-        case volumeKeysWhileOff
-    }
+    var allowsIncreaseWhileUnbalanced = false
+    var volumeKeys = VolumeKeysSetting()
 
     /// `levelLimit`, kept within what a speaker accepts.
     var maxLevel: Double {
         levelLimit.clamped(to: SpeakerOutput.levelRange)
+    }
+}
+
+/// Whether the keyboard's volume keys set the speakers' level instead of the Mac's volume, and
+/// when. A new install has them on, whatever the Mac plays through.
+struct VolumeKeysSetting: Codable, Equatable {
+    var isOn = true
+    /// Kept while the keys are off, for when they are on again.
+    var scope: VolumeKeysScope = .anyOutput
+}
+
+// MARK: - Reading what is stored
+
+extension AppConfig {
+    /// A setting that is not stored, or is stored as something else, takes its default and leaves
+    /// the others as they are. So a setting can be added, renamed or dropped without a migration:
+    /// at worst that one starts from its default.
+    init(from decoder: any Decoder) throws {
+        self.init()
+        let stored = try decoder.container(keyedBy: CodingKeys.self)
+        networkInterface = stored.value(.networkInterface, or: networkInterface)
+        levelLimit = stored.value(.levelLimit, or: levelLimit)
+        levelStep = stored.value(.levelStep, or: levelStep)
+        allowsIncreaseWhileUnbalanced = stored.value(.allowsIncreaseWhileUnbalanced, or: allowsIncreaseWhileUnbalanced)
+        volumeKeys = stored.value(.volumeKeys, or: volumeKeys)
+    }
+}
+
+extension VolumeKeysSetting {
+    /// Read like `AppConfig`: what is missing takes its default.
+    init(from decoder: any Decoder) throws {
+        self.init()
+        let stored = try decoder.container(keyedBy: CodingKeys.self)
+        isOn = stored.value(.isOn, or: isOn)
+        scope = stored.value(.scope, or: scope)
+    }
+}
+
+extension KeyedDecodingContainer {
+    /// The value stored for `key`, or `fallback` when there is none or it cannot be read.
+    fileprivate func value<Value: Decodable>(_ key: Key, or fallback: Value) -> Value {
+        (try? decodeIfPresent(Value.self, forKey: key)) ?? fallback
     }
 }
