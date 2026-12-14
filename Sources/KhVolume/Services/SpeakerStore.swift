@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import OSLog
 
 /// The app's state: settings, what the speakers report, and what the user asked of them.
 @Observable
@@ -21,8 +22,8 @@ final class SpeakerStore {
     private let speakers: any SpeakerGroup
     private let listInterfaces: () -> [NetworkInterface]
     private let defaults: UserDefaults
-    private let networkMonitor: any NetworkPathMonitor
-    /// Debounce applied after a network path change before attempting recovery.
+    private let networkMonitor: any NetworkInterfaceMonitor
+    /// How long the speakers' port has to stay as it is before the speakers are tried again.
     private let networkRecoveryDelay: Duration
     private var networkRecoveryTask: Task<Void, Never>?
     @ObservationIgnored private var sleepObserver: (any NSObjectProtocol)?
@@ -40,14 +41,14 @@ final class SpeakerStore {
         speakers: (any SpeakerGroup)? = nil,
         listInterfaces: @escaping () -> [NetworkInterface] = NetworkInterfaceLister.list,
         defaults: UserDefaults = .standard,
-        networkMonitor: (any NetworkPathMonitor)? = nil,
+        networkMonitor: (any NetworkInterfaceMonitor)? = nil,
         networkRecoveryDelay: Duration = .milliseconds(500)
     ) {
         self.config = config ?? AppDefaults.loadConfig(from: defaults)
         self.speakers = speakers ?? SSCSpeakerGroup(directory: SpeakerDirectory(defaults: defaults))
         self.listInterfaces = listInterfaces
         self.defaults = defaults
-        self.networkMonitor = networkMonitor ?? SystemNetworkPathMonitor()
+        self.networkMonitor = networkMonitor ?? SystemNetworkInterfaceMonitor()
         self.networkRecoveryDelay = networkRecoveryDelay
     }
 
@@ -223,8 +224,8 @@ final class SpeakerStore {
     }
 
     private func watchNetwork() {
-        networkMonitor.onPathChange = { [weak self] isSatisfied in
-            self?.handleNetworkPathChange(isSatisfied: isSatisfied)
+        networkMonitor.onChange = { [weak self] interface, hasLink in
+            self?.handleChange(of: interface, hasLink: hasLink)
         }
         networkMonitor.start()
     }
@@ -246,22 +247,23 @@ final class SpeakerStore {
         Task { await speakers.disconnect() }
     }
 
-    private func handleNetworkPathChange(isSatisfied: Bool) {
-        // Connections do not survive a network change; the next request reconnects.
+    private func handleChange(of interface: String, hasLink: Bool) {
+        // Whichever port it is: the popover lists the ones that have link.
+        loadInterfaces()
+        guard interface == config.networkInterface else { return }
+        Logger.network.notice("\(interface, privacy: .public): \(hasLink ? "link" : "no link", privacy: .public)")
+
+        // The connections do not survive this; the next request reconnects.
         disconnectSpeakers()
-
-        guard isSatisfied else { return }
-
-        // Network restored: debounce to absorb rapid back-to-back firings
         networkRecoveryTask?.cancel()
+        guard hasLink else { return }
+
+        // Link and addresses come back one after the other: wait for the last of them.
         networkRecoveryTask = Task {
             try? await Task.sleep(for: networkRecoveryDelay)
             guard !Task.isCancelled else { return }
-            loadInterfaces()
-            // Reconnect only when not connected, to avoid interrupting normal operation
-            if connection != .connected, !interfaces.isEmpty {
-                refresh()
-            }
+            // A working connection is left alone; a failed one is tried again without the user.
+            if connection != .connected { refresh() }
         }
     }
 }

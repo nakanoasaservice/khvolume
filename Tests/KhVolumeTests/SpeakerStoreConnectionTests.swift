@@ -19,7 +19,7 @@ struct SpeakerStoreConnectionTests {
     func startup() async {
         let speakers = MockSpeakerGroup()
         speakers.outputs = [.stub(level: 62)]
-        let monitor = MockNetworkPathMonitor()
+        let monitor = MockNetworkInterfaceMonitor()
         let store = SpeakerStore(
             config: configured(),
             speakers: speakers,
@@ -186,67 +186,106 @@ struct SpeakerStoreConnectionTests {
 
     // MARK: network changes
 
+    private let lan = [NetworkInterface(name: "en15", label: "USB LAN", isActive: true)]
+
     private func startedStore(
-        speakers: MockSpeakerGroup, monitor: MockNetworkPathMonitor, interfaces: [NetworkInterface]
+        speakers: MockSpeakerGroup,
+        monitor: MockNetworkInterfaceMonitor,
+        recoveryDelay: Duration = .zero,
+        interfaces: @escaping () -> [NetworkInterface]
     ) async -> SpeakerStore {
         let store = SpeakerStore(
             config: configured(),
             speakers: speakers,
-            listInterfaces: { interfaces },
+            listInterfaces: interfaces,
             defaults: .makeForTesting(),
             networkMonitor: monitor,
-            networkRecoveryDelay: .zero
+            networkRecoveryDelay: recoveryDelay
         )
         store.start()
         await store.settle()
         return store
     }
 
-    /// Lets the tasks a network change starts (disconnect, debounced recovery) run.
+    /// Lets the tasks a change of a port starts (disconnect, reconnect after the wait) run.
     private func drainNetworkTasks(_ store: SpeakerStore) async {
         for _ in 0..<50 { await Task.yield() }
         await store.settle()
     }
 
-    private let lan = [NetworkInterface(name: "en15", label: "USB LAN", isActive: true)]
-
-    @Test("a network change drops the connections")
-    func networkChangeDisconnects() async {
+    @Test("the speakers' port losing link drops the connections")
+    func linkLostDisconnects() async {
         let speakers = MockSpeakerGroup()
-        let monitor = MockNetworkPathMonitor()
-        let store = await startedStore(speakers: speakers, monitor: monitor, interfaces: lan)
+        let monitor = MockNetworkInterfaceMonitor()
+        let store = await startedStore(speakers: speakers, monitor: monitor) { lan }
 
-        monitor.simulatePathChange(isSatisfied: false)
+        monitor.simulateChange(of: "en15", hasLink: false)
         await drainNetworkTasks(store)
 
         #expect(speakers.disconnectCallCount == 1)
         #expect(speakers.connectCalls.count == 1)  // only the startup read
     }
 
-    @Test("a restored network reconnects when the connection had failed")
-    func networkRestoredReconnects() async {
+    @Test("link back on the speakers' port reconnects when the connection had failed")
+    func linkBackReconnects() async {
         let speakers = MockSpeakerGroup()
         speakers.connectError = offline
-        let monitor = MockNetworkPathMonitor()
-        let store = await startedStore(speakers: speakers, monitor: monitor, interfaces: lan)
+        let monitor = MockNetworkInterfaceMonitor()
+        let store = await startedStore(speakers: speakers, monitor: monitor) { lan }
         #expect(store.connection == .failed(offline))
 
         speakers.connectError = nil
-        monitor.simulatePathChange(isSatisfied: true)
+        monitor.simulateChange(of: "en15", hasLink: true)
         await drainNetworkTasks(store)
 
         #expect(store.connection == .connected)
     }
 
-    @Test("a restored network leaves a working connection alone")
-    func networkRestoredWhileConnected() async {
+    @Test("link back on the speakers' port leaves a working connection alone")
+    func linkBackWhileConnected() async {
         let speakers = MockSpeakerGroup()
-        let monitor = MockNetworkPathMonitor()
-        let store = await startedStore(speakers: speakers, monitor: monitor, interfaces: lan)
+        let monitor = MockNetworkInterfaceMonitor()
+        let store = await startedStore(speakers: speakers, monitor: monitor) { lan }
 
-        monitor.simulatePathChange(isSatisfied: true)
+        monitor.simulateChange(of: "en15", hasLink: true)
         await drainNetworkTasks(store)
 
         #expect(speakers.connectCalls.count == 1)
+    }
+
+    @Test("link lost again before the wait is over does not reconnect")
+    func linkLostDuringTheWait() async throws {
+        let speakers = MockSpeakerGroup()
+        speakers.connectError = offline
+        let monitor = MockNetworkInterfaceMonitor()
+        let store = await startedStore(
+            speakers: speakers, monitor: monitor, recoveryDelay: .milliseconds(50)
+        ) { lan }
+
+        monitor.simulateChange(of: "en15", hasLink: true)
+        monitor.simulateChange(of: "en15", hasLink: false)
+        try await Task.sleep(for: .milliseconds(300))
+        await drainNetworkTasks(store)
+
+        #expect(speakers.connectCalls.count == 1)
+        #expect(store.connection == .failed(offline))
+    }
+
+    /// Wi-Fi comes and goes without the speakers noticing, when they are on a port of their own.
+    @Test("a change of another port touches no connection, and lists the ports again")
+    func otherPort() async {
+        let speakers = MockSpeakerGroup()
+        speakers.connectError = offline
+        let monitor = MockNetworkInterfaceMonitor()
+        var ports = lan
+        let store = await startedStore(speakers: speakers, monitor: monitor) { ports }
+
+        ports.append(NetworkInterface(name: "en0", label: "Wi-Fi", isActive: true))
+        monitor.simulateChange(of: "en0", hasLink: true)
+        await drainNetworkTasks(store)
+
+        #expect(speakers.disconnectCallCount == 0)
+        #expect(speakers.connectCalls.count == 1)
+        #expect(store.interfaces.map(\.name) == ["en15", "en0"])
     }
 }
