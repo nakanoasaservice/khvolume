@@ -36,6 +36,7 @@ TEST_RUNNER_KHVOL_HARDWARE_INTERFACE=en15 xcodebuild test -project KhVolume.xcod
 ## Checked by hand only
 
 - **Volume keys.** macOS ties the Accessibility permission to the code signature, and an ad-hoc signature differs for every build. So each rebuild needs the permission again: remove KH Volume in System Settings and add it (or `tccutil reset Accessibility com.khvolume.app`, then allow it once more). No test presses a key. Without a person at the keyboard, `CGGetEventTapList` shows whether the tap is installed (the app's pid, mask `0x4000`), and the log shows the status.
+- **The speakers' port.** No test unplugs anything. It was checked with a USB network adapter taken out and put back: the log shows each change (category `Network`), and the app reconnected without being touched. Pulling the cable alone, with the port staying, was not tried.
 - **Volume HUD.** No test looks at it. It was checked on screen: a temporary test called `VolumeHUDController.present()` over a window of one colour, and `screencapture -R` took that part of the screen (the terminal needs the Screen Recording permission). The path for macOS 14 and 15 was only run on macOS 27, by changing the availability checks.
 
 ## Tests
