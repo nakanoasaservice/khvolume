@@ -39,19 +39,27 @@ struct SettingsView: View {
             }
 
             Section("Volume keys") {
-                Toggle("Control the speakers with the volume keys", isOn: Binding(
-                    get: { volumeKeys.isOn },
-                    set: { volumeKeys.setOn($0) }
-                ))
-                // Shown while the keys are off too: the choice is kept for when they are on again.
-                Picker("While sound output is", selection: Binding(
-                    get: { volumeKeys.scope },
+                Picker("The volume keys", selection: Binding(
+                    get: { volumeKeys.mode },
                     set: { volumeKeys.select($0) }
                 )) {
-                    Text("Any device").tag(VolumeKeysScope.anyOutput)
-                    Divider()
+                    Text("Control the speakers").tag(VolumeKeysMode.speakers)
+                    Text("Control the speakers while sound output is \(volumeKeys.device?.name ?? "one device")")
+                        .tag(VolumeKeysMode.speakersOnDevice)
+                    Text("Control the Mac").tag(VolumeKeysMode.mac)
+                }
+                .pickerStyle(.radioGroup)
+                .labelsHidden()
+                // Shown in every mode: the device is kept for when its mode is chosen again.
+                Picker("Sound output device", selection: Binding(
+                    get: { volumeKeys.device },
+                    set: { device in device.map(volumeKeys.select) }
+                )) {
+                    if volumeKeys.device == nil {
+                        Text("None").tag(AudioOutputDevice?.none)
+                    }
                     ForEach(volumeKeyDevices) { device in
-                        Text(volumeKeyDeviceLabel(device)).tag(VolumeKeysScope.output(device: device))
+                        Text(volumeKeyDeviceLabel(device)).tag(AudioOutputDevice?.some(device))
                     }
                 }
                 volumeKeysNote
@@ -88,7 +96,7 @@ struct SettingsView: View {
     /// The connected output devices and, while it is unplugged, the chosen one.
     private var volumeKeyDevices: [AudioOutputDevice] {
         var devices = volumeKeys.outputDevices
-        if case .output(let chosen) = volumeKeys.scope, !devices.contains(chosen) {
+        if let chosen = volumeKeys.device, !devices.contains(chosen) {
             devices.append(chosen)
         }
         return devices
@@ -101,12 +109,9 @@ struct SettingsView: View {
     @ViewBuilder private var volumeKeysNote: some View {
         switch volumeKeys.status {
         case .off:
-            Text(
-                "When on, the keyboard's volume and mute keys set the speakers' level instead of the Mac's volume:"
-                    + " always, or only while the Mac plays sound through the device the speakers are wired to."
-            )
-            .font(.caption)
-            .foregroundStyle(.secondary)
+            Text("The volume keys control the Mac.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
         case .standby:
             Text("The Mac is playing through another device, so the volume keys control the Mac.")
                 .font(.caption)

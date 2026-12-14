@@ -13,7 +13,7 @@ struct AppDefaultsTests {
         var config = AppConfig()
         config.networkInterface = "en15"
         config.levelLimit = 75
-        config.volumeKeys = VolumeKeysSetting(isOn: false, scope: .output(device: Self.interface))
+        config.volumeKeys = VolumeKeysSetting(mode: .mac, device: Self.interface)
         AppDefaults.saveConfig(config, to: defaults)
         #expect(AppDefaults.loadConfig(from: defaults) == config)
     }
@@ -23,6 +23,7 @@ struct AppDefaultsTests {
         let defaults = UserDefaults.makeForTesting()
         var config = AppConfig()
         config.networkInterface = "en15"
+        config.volumeKeys.device = Self.interface
         AppDefaults.saveConfig(config, to: defaults)
 
         let stored = defaults.dictionary(forKey: "config") ?? [:]
@@ -30,7 +31,9 @@ struct AppDefaultsTests {
         #expect(Set(stored.keys) == [
             "networkInterface", "levelLimit", "levelStep", "allowsIncreaseWhileUnbalanced", "volumeKeys",
         ])
-        #expect(Set((stored["volumeKeys"] as? [String: Any] ?? [:]).keys) == ["isOn", "scope"])
+        let volumeKeys = stored["volumeKeys"] as? [String: Any] ?? [:]
+        #expect(Set(volumeKeys.keys) == ["mode", "device"])
+        #expect(volumeKeys["mode"] as? String == "speakers")
     }
 
     @Test("missing config loads defaults, and stores them")
@@ -58,9 +61,39 @@ struct AppDefaultsTests {
     @Test("volume keys stored without one of their parts take the default for it")
     func partOfTheVolumeKeys() {
         let defaults = UserDefaults.makeForTesting()
-        defaults.set(["volumeKeys": ["isOn": false]], forKey: "config")
+        defaults.set(["volumeKeys": ["mode": "mac"]], forKey: "config")
 
-        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(isOn: false, scope: .anyOutput))
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(mode: .mac, device: nil))
+    }
+
+    @Test("a mode this version does not know takes the default, and the device is kept")
+    func unknownMode() {
+        let defaults = UserDefaults.makeForTesting()
+        let device = ["uid": "usb:port1", "name": "Interface"]
+        defaults.set(["volumeKeys": ["mode": "elsewhere", "device": device]], forKey: "config")
+
+        let volumeKeys = AppDefaults.loadConfig(from: defaults).volumeKeys
+
+        #expect(volumeKeys == VolumeKeysSetting(mode: .speakers, device: Self.interface))
+    }
+
+    /// 1.5.0 stored the volume keys as on or off and a scope. Those are not read.
+    @Test("volume keys as 1.5.0 stored them start from the default, and the other settings are kept")
+    func volumeKeysStoredBy150() {
+        let defaults = UserDefaults.makeForTesting()
+        let scope = ["output": ["device": ["uid": "usb:port1", "name": "Interface"]]]
+        defaults.set(
+            ["networkInterface": "en15", "levelLimit": 70.0, "volumeKeys": ["isOn": false, "scope": scope]],
+            forKey: "config"
+        )
+
+        let config = AppDefaults.loadConfig(from: defaults)
+
+        #expect(config.networkInterface == "en15")
+        #expect(config.levelLimit == 70)
+        #expect(config.volumeKeys == VolumeKeysSetting())
+        let stored = defaults.dictionary(forKey: "config")?["volumeKeys"] as? [String: Any] ?? [:]
+        #expect(Set(stored.keys) == ["mode"])
     }
 
     @Test("what a later version stored and this one does not know is left out")
@@ -102,16 +135,16 @@ struct AppDefaultsTests {
     func newInstallTakesTheVolumeKeys() {
         let defaults = UserDefaults.makeForTesting()
 
-        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(isOn: true, scope: .anyOutput))
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(mode: .speakers, device: nil))
         // Read back from what the first load stored.
-        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(isOn: true, scope: .anyOutput))
+        #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == VolumeKeysSetting(mode: .speakers, device: nil))
     }
 
-    @Test("volume keys turned off stay off after a restart, with the device chosen for them")
+    @Test("volume keys given to the Mac stay the Mac's after a restart, with the device chosen for them")
     func volumeKeysOffIsKept() {
         let defaults = UserDefaults.makeForTesting()
         var config = AppDefaults.loadConfig(from: defaults)
-        config.volumeKeys = VolumeKeysSetting(isOn: false, scope: .output(device: Self.interface))
+        config.volumeKeys = VolumeKeysSetting(mode: .mac, device: Self.interface)
         AppDefaults.saveConfig(config, to: defaults)
 
         #expect(AppDefaults.loadConfig(from: defaults).volumeKeys == config.volumeKeys)

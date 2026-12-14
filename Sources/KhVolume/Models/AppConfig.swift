@@ -16,12 +16,23 @@ struct AppConfig: Codable, Equatable {
     }
 }
 
-/// Whether the keyboard's volume keys set the speakers' level instead of the Mac's volume, and
-/// when. A new install has them on, whatever the Mac plays through.
+/// Who the keyboard's volume keys belong to. A new install gives them to the speakers.
 struct VolumeKeysSetting: Codable, Equatable {
-    var isOn = true
-    /// Kept while the keys are off, for when they are on again.
-    var scope: VolumeKeysScope = .anyOutput
+    var mode: VolumeKeysMode = .speakers
+    /// The device `.speakersOnDevice` is about. Kept in the other modes, for going back to it.
+    var device: AudioOutputDevice?
+}
+
+enum VolumeKeysMode: String, Codable {
+    /// The keys set the speakers' level, whatever the Mac plays through. For when the sound
+    /// reaches the speakers some other way than through the Mac's output, or the Mac's own
+    /// volume is never wanted.
+    case speakers
+    /// They do only while the Mac plays through the chosen device, so that they still work as
+    /// usual for the Mac's speakers or headphones.
+    case speakersOnDevice = "speakers_on_device"
+    /// The keys are left to the Mac.
+    case mac
 }
 
 // MARK: - Reading what is stored
@@ -46,8 +57,8 @@ extension VolumeKeysSetting {
     init(from decoder: any Decoder) throws {
         self.init()
         let stored = try decoder.container(keyedBy: CodingKeys.self)
-        isOn = stored.value(.isOn, or: isOn)
-        scope = stored.value(.scope, or: scope)
+        mode = stored.value(.mode, or: mode)
+        device = stored.value(.device, or: device)
     }
 }
 
